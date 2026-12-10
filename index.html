@@ -528,6 +528,7 @@ function beep(f,d,type='sine',v=.15){ if(!T.sound) return; try{ T.ac=T.ac||new (
   const o=T.ac.createOscillator(), g=T.ac.createGain(); o.type=type; o.frequency.value=f; g.gain.value=v;
   g.gain.exponentialRampToValueAtTime(.0001,T.ac.currentTime+d); o.connect(g).connect(T.ac.destination); o.start(); o.stop(T.ac.currentTime+d);}catch(e){} }
 
+function withTimeout(p,ms=8000){ return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('응답 없음(시간 초과)')),ms))]); }
 async function newRoom(){
   for(let k=0;k<40;k++){
     const c=String(Math.floor(1000+Math.random()*9000));
@@ -555,9 +556,16 @@ async function teacherInit(){
   $('tAgain').onclick = resetGame;
   $('tSound').onclick = ()=>{ T.sound=!T.sound; $('tSound').textContent=T.sound?'🔊':'🔇'; };
   let code=null; try{code=localStorage.getItem('mgTeacherRoom')}catch(e){}
-  if(code){ const s=await db.ref(ROOT+code+'/created').once('value'); if(!s.exists()) code=null; }
-  if(!code) code=await newRoom();
-  await openRoom(code);
+  if(code){ try{ const s=await withTimeout(db.ref(ROOT+code+'/created').once('value')); if(!s.exists()) code=null; }catch(e){ code=null; } }
+  try{
+    if(!code) code=await withTimeout(newRoom());
+    await openRoom(code);
+  }catch(e){
+    $('tCode').textContent='연결 안 됨';
+    $('tStartMsg').textContent='방을 만들지 못했어요. 파이어베이스 규칙에 mugunghwaRooms 읽기·쓰기를 허용해야 해요. ('+(e.message||e)+')';
+    $('cfgWarn').innerHTML='방을 만들지 못했어요.<br>파이어베이스 Realtime Database 규칙에서 <b>mugunghwaRooms</b> 읽기·쓰기를 허용해 주세요.<br><small>('+esc(e.message||e)+')</small>';
+    $('cfgWarn').classList.remove('hide');
+  }
   setInterval(teacherTick,80);
 }
 async function openRoom(code){
