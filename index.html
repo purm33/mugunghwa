@@ -291,7 +291,7 @@ const firebaseConfig = {
   messagingSenderId: "425893852691",
   appId: "1:425893852691:web:1802d7efd88938c34a31e6"
 };
-const ROOT = 'mugunghwaRooms/';
+const ROOT = 'rooms/';
 /* ---- 조절 값 ---- */
 const AWAY_MIN = 3000, AWAY_MAX = 8000;  // 술래가 뒤돌아 있는 시간(ms) — 구호 속도가 여기에 맞춰 바뀜
 const LOOK_MIN = 2500, LOOK_MAX = 4000;  // 술래가 돌아보는 시간(ms)
@@ -562,8 +562,8 @@ async function teacherInit(){
     await openRoom(code);
   }catch(e){
     $('tCode').textContent='연결 안 됨';
-    $('tStartMsg').textContent='방을 만들지 못했어요. 파이어베이스 규칙에 mugunghwaRooms 읽기·쓰기를 허용해야 해요. ('+(e.message||e)+')';
-    $('cfgWarn').innerHTML='방을 만들지 못했어요.<br>파이어베이스 Realtime Database 규칙에서 <b>mugunghwaRooms</b> 읽기·쓰기를 허용해 주세요.<br><small>('+esc(e.message||e)+')</small>';
+    $('tStartMsg').textContent='방을 만들지 못했어요. 파이어베이스 규칙에서 rooms 읽기·쓰기를 허용해야 해요. ('+(e.message||e)+')';
+    $('cfgWarn').innerHTML='방을 만들지 못했어요.<br>파이어베이스 Realtime Database 규칙에서 <b>rooms</b> 읽기·쓰기를 허용해 주세요.<br><small>('+esc(e.message||e)+')</small>';
     $('cfgWarn').classList.remove('hide');
   }
   setInterval(teacherTick,80);
