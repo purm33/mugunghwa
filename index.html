@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무궁화 꽃이 피었습니다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#e58bbd;--pink2:#c2508f;--core:#9b1239;--green:#2f6b3a;--sand:#ecd8ab;--sand2:#dcc189;--ink:#2a2420;--red:#e0402e;--sky:#d7ecf6;--cream:#fffaf0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Gowun Dodum',system-ui,sans-serif;color:var(--ink);background:var(--cream)}
+h1,h2,h3,.jua,button{font-family:'Jua',system-ui,sans-serif;font-weight:400}
+.hide{display:none!important}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 20px;font-size:20px;background:var(--green);color:#fff;transition:transform .08s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+button.ghost{background:#fff;color:var(--green);border:2px solid var(--green)}
+button.warn{background:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+#cfgWarn{position:fixed;inset:0;background:#fff;display:grid;place-items:center;font-size:22px;z-index:99;padding:30px;text-align:center}
+
+/* ---------- 공통 꽃 장식 ---------- */
+.flowerBg{background:
+ radial-gradient(circle at 8% 12%,#f6c9df 0 18px,transparent 19px),
+ radial-gradient(circle at 92% 20%,#f6c9df 0 26px,transparent 27px),
+ radial-gradient(circle at 85% 88%,#f6c9df 0 20px,transparent 21px),
+ radial-gradient(circle at 12% 82%,#f6c9df 0 14px,transparent 15px),var(--cream)}
+
+/* ---------- 교사: 대기실 ---------- */
+#tLobby{min-height:100vh;padding:34px 5vw;display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-content:start}
+.title{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.title h1{margin:0;font-size:44px;color:var(--pink2)}
+.title svg{width:64px;height:64px}
+.panel{background:#fff;border-radius:22px;padding:24px 26px;box-shadow:0 4px 0 #ead9c3}
+.panel h2{margin:0 0 14px;font-size:26px;color:var(--green)}
+.code{font-family:'Jua';font-size:30px}
+.code b{font-size:84px;letter-spacing:8px;color:var(--pink2);display:block;line-height:1.05}
+.url{font-size:18px;word-break:break-all;background:#f7f1e6;border-radius:10px;padding:8px 12px;margin-top:8px}
+.units label{display:flex;align-items:center;gap:10px;font-size:20px;padding:9px 12px;border-radius:12px;cursor:pointer}
+.units label:hover{background:#f7f1e6}
+.units input{width:22px;height:22px;accent-color:var(--pink2)}
+.units small{color:#8a7d70;font-size:15px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:19px}
+select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8b0;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}
+.chip{font-family:'Jua';font-size:20px;background:#fdeaf3;color:var(--pink2);border-radius:999px;padding:6px 14px}
+.chip.off{background:#eee;color:#aaa}
+#tStart{font-size:30px;padding:16px 40px;margin-top:18px;width:100%}
+
+/* ---------- 교사: 게임(TV) ---------- */
+#tPlay{height:100vh;display:grid;grid-template-rows:auto 1fr;background:var(--sky)}
+#tHead{display:flex;align-items:center;gap:18px;padding:10px 20px;background:#fff;box-shadow:0 2px 0 #e4d6bf;z-index:2}
+#tHead .room{font-family:'Jua';font-size:22px;color:#7b6d60;white-space:nowrap}
+#tHead .room b{font-size:34px;color:var(--pink2)}
+.chant{flex:1;display:flex;justify-content:center;gap:.12em;font-family:'Jua';font-size:clamp(34px,4.6vw,72px);line-height:1}
+.chant span{color:#e3d6c6;transition:color .12s,transform .12s}
+.chant span.on{color:var(--pink2);transform:translateY(-4px)}
+.chant.look span{color:var(--red)}
+.chant .msg{color:var(--green)}
+#tHead .btns{display:flex;gap:8px}
+#tHead .btns button{font-size:17px;padding:9px 14px}
+#tMain{display:grid;grid-template-columns:1fr 250px;min-height:0}
+#field{position:relative;overflow:hidden;background:linear-gradient(#d7ecf6 0 27%,var(--sand) 27% 100%)}
+#field::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(224,64,46,0);transition:box-shadow .2s}
+#field.looking::after{box-shadow:inset 0 0 140px 30px rgba(224,64,46,.45)}
+.goalLine{position:absolute;left:2%;right:2%;top:30%;height:6px;background:repeating-linear-gradient(90deg,#b0352a 0 18px,#fff 18px 36px);border-radius:3px}
+.startLine{position:absolute;left:2%;right:2%;top:93%;height:4px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 26px)}
+.lbl{position:absolute;font-family:'Jua';font-size:18px;color:#8a6b3a}
+#scene{position:absolute;left:50%;top:1%;height:31%;transform:translateX(-50%)}
+.tok{position:absolute;transform:translate(-50%,-50%);width:var(--ts,46px);height:var(--ts,46px);border-radius:50%;background:#fff;border:3px solid var(--green);display:grid;place-items:center;font-family:'Jua';font-size:calc(var(--ts,46px)*.42);transition:top .45s cubic-bezier(.3,1.4,.6,1),background .2s;box-shadow:0 3px 0 rgba(0,0,0,.15);z-index:1}
+.tok.off{opacity:.35}
+.tok.hit{background:var(--red);color:#fff;border-color:#8c1d12;animation:shake .45s}
+.tok.fin{background:#ffd54a;border-color:#b48a00}
+.tok .medal{position:absolute;top:-16px;right:-12px;font-size:13px;background:var(--pink2);color:#fff;border-radius:999px;padding:1px 6px}
+.tok .bub{position:absolute;bottom:105%;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--red);color:#fff;font-size:15px;padding:2px 8px;border-radius:8px}
+@keyframes shake{0%,100%{margin-left:0}25%{margin-left:-7px}75%{margin-left:7px}}
+#bigMsg{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-family:'Jua';font-size:clamp(40px,6vw,96px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25);pointer-events:none;text-align:center;z-index:3;white-space:nowrap}
+#bigMsg small{display:block;font-size:.42em}
+#rankBox{background:#fff;padding:16px 14px;overflow:auto;border-left:3px solid #eadcc6}
+#rankBox h3{margin:0 0 10px;font-size:24px;color:var(--green)}
+.rk{display:flex;align-items:center;gap:10px;font-family:'Jua';font-size:21px;padding:6px 8px;border-radius:10px}
+.rk:nth-child(odd){background:#faf5ec}
+.rk .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffd54a;font-size:17px}
+.rk .n.g{background:#e8e1d6}
+.rk .p{margin-left:auto;color:#9a8a76;font-size:17px}
+/* 술래 그림 */
+#tagger .front{display:none}
+#tagger.front .front{display:inline}
+#tagger.front .back{display:none}
+
+/* ---------- 교사: 결과 ---------- */
+#tEnd{min-height:100vh;padding:40px 6vw;text-align:center}
+#tEnd h1{font-size:56px;color:var(--pink2);margin:0 0 20px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:10px 0 30px}
+.pod{background:#fff;border-radius:18px 18px 0 0;width:170px;padding:16px 8px;font-family:'Jua';box-shadow:0 4px 0 #ead9c3}
+.pod b{display:block;font-size:52px;color:var(--pink2)}
+.pod span{font-size:22px}
+.endList{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1100px;margin:0 auto 30px}
+.endList div{background:#fff;border-radius:12px;padding:8px 14px;font-family:'Jua';font-size:20px}
+.endList i{font-style:normal;color:#9a8a76;font-size:16px}
+
+/* ---------- 학생 ---------- */
+#S{min-height:100vh}
+#sJoin{max-width:760px;margin:0 auto;padding:40px 24px;text-align:center}
+#sJoin h1{font-size:42px;color:var(--pink2);margin:10px 0 24px}
+#sCode{font-family:'Jua';font-size:44px;width:240px;text-align:center;letter-spacing:10px;border:3px solid #d8c8b0;border-radius:16px;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;margin-top:22px}
+.grid button{font-size:24px;padding:14px 0;background:#fff;color:var(--green);border:2px solid #cfe0cf}
+.grid button.taken{background:#eee;color:#aaa;border-color:#ddd}
+.hint{color:#8a7d70;font-size:18px;min-height:26px}
+#sWait,#sEnd{max-width:760px;margin:0 auto;padding:60px 24px;text-align:center}
+#sWait h2,#sEnd h2{font-size:40px;color:var(--green)}
+.me{font-family:'Jua';font-size:28px;background:#fdeaf3;color:var(--pink2);display:inline-block;border-radius:999px;padding:6px 22px}
+#sGame{max-width:900px;margin:0 auto;padding:14px 18px 30px}
+.sTop{display:flex;align-items:center;gap:14px}
+.track{flex:1;height:30px;background:#efe3cc;border-radius:999px;position:relative}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#f6c9df,var(--pink));border-radius:999px;transition:width .4s}
+.track .runner{position:absolute;top:50%;transform:translate(-50%,-50%) scaleX(-1);font-size:26px;transition:left .4s}
+.track .goal{position:absolute;right:-4px;top:50%;transform:translateY(-50%);font-size:24px}
+.cnt{font-family:'Jua';font-size:22px;white-space:nowrap}
+#signal{margin:14px 0;border-radius:20px;padding:16px;text-align:center;font-family:'Jua';font-size:34px;color:#fff;background:var(--green)}
+#signal.look{background:var(--red)}
+#signal.ready,#signal.pause{background:#9a8a76}
+#signal.hidden{background:#fff;color:var(--ink);border:3px dashed #d8c8b0}
+#signal .mini{display:block;font-size:20px;letter-spacing:4px;opacity:.9;margin-top:2px}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 4px 0 #ead9c3;position:relative}
+.qtag{font-family:'Jua';color:#9a8a76;font-size:17px}
+.q{font-size:28px;font-weight:700;margin:8px 0 18px;line-height:1.4;word-break:keep-all}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts button{background:#f7f1e6;color:var(--ink);font-family:'Gowun Dodum';font-weight:700;font-size:23px;padding:18px 12px;border:2px solid #e8dcc6;min-height:76px;word-break:keep-all}
+.opts button.right{background:#c9ecc4;border-color:#4c9a44}
+.opts button.wrong{background:#f8c8c0;border-color:var(--red)}
+#fb{position:absolute;inset:0;border-radius:22px;display:grid;place-items:center;font-family:'Jua';font-size:44px;text-align:center;pointer-events:none}
+#fb.caught{background:rgba(224,64,46,.93);color:#fff;animation:shake .45s}
+#fb.good{background:rgba(255,255,255,.0);color:var(--green);font-size:60px;text-shadow:0 3px 0 #fff}
+#fb.done{background:rgba(255,213,74,.95);color:var(--ink);pointer-events:auto}
+#fb small{display:block;font-size:22px}
+</style>
+</head>
+<body>
+<div id="cfgWarn" class="hide">파이어베이스에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="fl" viewBox="-50 -50 100 100">
+      <g fill="#e58bbd" stroke="#d06aa3" stroke-width="2">
+        <ellipse cx="0" cy="-24" rx="18" ry="24"/><ellipse cx="0" cy="-24" rx="18" ry="24" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-24" rx="18" ry="24" transform="rotate(144)"/><ellipse cx="0" cy="-24" rx="18" ry="24" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-24" rx="18" ry="24" transform="rotate(288)"/>
+      </g>
+      <g stroke="#9b1239" stroke-width="4" stroke-linecap="round">
+        <line x1="0" y1="0" x2="0" y2="-22"/><line x1="0" y1="0" x2="0" y2="-22" transform="rotate(72)"/>
+        <line x1="0" y1="0" x2="0" y2="-22" transform="rotate(144)"/><line x1="0" y1="0" x2="0" y2="-22" transform="rotate(216)"/>
+        <line x1="0" y1="0" x2="0" y2="-22" transform="rotate(288)"/>
+      </g>
+      <circle r="9" fill="#9b1239"/><circle r="4" fill="#fff4c4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ================= 교사 ================= -->
+<section id="T" class="hide">
+  <div id="tLobby" class="flowerBg">
+    <div class="title"><svg><use href="#fl"/></svg><h1>무궁화 꽃이 피었습니다</h1></div>
+    <div class="panel">
+      <div class="code">방 번호<b id="tCode">····</b></div>
+      <div class="hint" style="margin-top:6px">학생 주소 (크롬북에서 열고 방 번호 입력)</div>
+      <div class="url" id="stuUrl"></div>
+      <h2 style="margin-top:22px">들어온 학생 <span id="tCount" style="color:#9a8a76;font-size:20px"></span></h2>
+      <div class="chips" id="tJoined"></div>
+      <div class="row"><button class="ghost" id="tNewRoom" style="font-size:16px;padding:8px 14px">새 방 만들기</button></div>
+    </div>
+    <div class="panel">
+      <h2>문제 고르기</h2>
+      <div class="units" id="tUnits"></div>
+      <div class="row">도착까지
+        <select id="tGoal"><option>6</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select> 칸
+      </div>
+      <div class="row"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tSignal" checked style="width:20px;height:20px">학생 화면에 술래 신호 보여 주기</label></div>
+      <div class="hint" style="font-size:15px">끄면 학생 화면엔 신호가 안 나와서 TV를 보고 눈치껏 풀어야 해요.</div>
+      <button id="tStart">시작하기</button>
+      <div class="hint" id="tStartMsg"></div>
+    </div>
+  </div>
+
+  <div id="tPlay" class="hide">
+    <div id="tHead">
+      <div class="room">방 <b id="tCode2"></b></div>
+      <div class="chant" id="tChant"></div>
+      <div class="btns">
+        <button class="ghost" id="tSound">🔊</button>
+        <button class="ghost" id="tPause">일시정지</button>
+        <button class="warn" id="tStop">게임 끝</button>
+      </div>
+    </div>
+    <div id="tMain">
+      <div id="field">
+        <svg id="scene" viewBox="0 0 300 200">
+          <!-- 무궁화 나무 -->
+          <rect x="138" y="70" width="24" height="120" rx="6" fill="#7a5233"/>
+          <circle cx="150" cy="60" r="56" fill="#4f9a55"/><circle cx="105" cy="80" r="38" fill="#468d4c"/><circle cx="195" cy="80" r="38" fill="#468d4c"/>
+          <use href="#fl" x="100" y="40" width="26" height="26"/><use href="#fl" x="160" y="18" width="30" height="30"/>
+          <use href="#fl" x="72" y="74" width="22" height="22"/><use href="#fl" x="190" y="62" width="26" height="26"/>
+          <use href="#fl" x="130" y="74" width="20" height="20"/><use href="#fl" x="210" y="92" width="20" height="20"/>
+          <!-- 술래 -->
+          <g id="tagger" class="back" transform="translate(150 118)">
+            <ellipse cx="0" cy="78" rx="30" ry="6" fill="rgba(0,0,0,.15)"/>
+            <path d="M-26 30 Q0 18 26 30 L30 76 L-30 76Z" fill="#3f7dd1"/>
+            <rect x="-16" y="74" width="12" height="6" rx="3" fill="#333"/><rect x="4" y="74" width="12" height="6" rx="3" fill="#333"/>
+            <g class="back">
+              <path d="M-26 32 Q-38 6 -24 -6" stroke="#3f7dd1" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <path d="M26 32 Q38 6 24 -6" stroke="#3f7dd1" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="24" fill="#2b1d14"/>
+              <path d="M-6 18 Q0 40 6 18" fill="#2b1d14"/><circle cx="0" cy="18" r="4" fill="#e58bbd"/>
+            </g>
+            <g class="front">
+              <path d="M-26 34 Q-42 46 -36 60" stroke="#3f7dd1" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <path d="M26 34 Q42 46 36 60" stroke="#3f7dd1" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="24" fill="#f6d2b0"/>
+              <path d="M-24 -2 Q-22 -26 0 -25 Q22 -26 24 -2 Q12 -14 0 -12 Q-12 -14 -24 -2Z" fill="#2b1d14"/>
+              <circle cx="-9" cy="2" r="6" fill="#fff"/><circle cx="9" cy="2" r="6" fill="#fff"/>
+              <circle cx="-8" cy="3" r="3.4" fill="#222"/><circle cx="10" cy="3" r="3.4" fill="#222"/>
+              <ellipse cx="0" cy="14" rx="4.5" ry="5" fill="#b33"/>
+              <circle cx="-16" cy="10" r="3.5" fill="#f3a3b5" opacity=".7"/><circle cx="16" cy="10" r="3.5" fill="#f3a3b5" opacity=".7"/>
+            </g>
+          </g>
+        </svg>
+        <div class="goalLine"></div><div class="lbl" style="left:2.5%;top:31.5%">도착</div>
+        <div class="startLine"></div><div class="lbl" style="left:2.5%;top:94.5%">출발</div>
+        <div id="toks"></div>
+        <div id="bigMsg"></div>
+      </div>
+      <div id="rankBox"><h3>🏁 도착 순위</h3><div id="rankList"></div><h3 style="margin-top:18px">🏃 앞선 친구</h3><div id="leadList"></div></div>
+    </div>
+  </div>
+
+  <div id="tEnd" class="hide flowerBg">
+    <h1>🌺 게임 끝!</h1>
+    <div class="podium" id="podium"></div>
+    <div class="endList" id="endList"></div>
+    <button id="tAgain">다시 하기</button>
+  </div>
+</section>
+
+<!-- ================= 학생 ================= -->
+<section id="S" class="hide flowerBg">
+  <div id="sJoin">
+    <svg width="70" height="70"><use href="#fl"/></svg>
+    <h1>무궁화 꽃이 피었습니다</h1>
+    <div><input id="sCode" inputmode="numeric" maxlength="4" placeholder="방 번호" autocomplete="off"></div>
+    <p class="hint" id="sJoinMsg">선생님 화면의 방 번호 4자리를 넣어요.</p>
+    <div class="grid" id="sGrid"></div>
+  </div>
+  <div id="sWait" class="hide">
+    <div class="me" id="sMe1"></div>
+    <h2>선생님이 시작할 때까지 기다려요</h2>
+    <p class="hint">술래가 뒤돌아 있을 때만 문제를 풀어요.<br>술래가 보고 있을 때 누르면 <b>한 칸 뒤로!</b></p>
+  </div>
+  <div id="sGame" class="hide">
+    <div class="sTop">
+      <div class="me" id="sMe2" style="font-size:22px;padding:4px 16px"></div>
+      <div class="track"><div class="fill" id="sFill"></div><div class="runner" id="sRunner">🏃</div><div class="goal">🌺</div></div>
+      <div class="cnt" id="sCnt"></div>
+    </div>
+    <div id="signal"></div>
+    <div class="card">
+      <div class="qtag" id="sTag"></div>
+      <div class="q" id="sQ"></div>
+      <div class="opts" id="sOpts"></div>
+      <div id="fb" class="hide"></div>
+    </div>
+  </div>
+  <div id="sEnd" class="hide">
+    <div class="me" id="sMe3"></div>
+    <h2 id="sEndTitle">게임 끝!</h2>
+    <p class="jua" style="font-size:26px" id="sEndInfo"></p>
+  </div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* 파이어베이스 설정 (폭탄 돌리기와 같은 프로젝트, 저장 위치만 따로 씀) */
+const firebaseConfig = {
+  apiKey: "AIzaSyBm3ivwvaxwKzlFgITgYzfUlGZNV488mC8",
+  authDomain: "vibe-ba579.firebaseapp.com",
+  databaseURL: "https://vibe-ba579-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "vibe-ba579",
+  storageBucket: "vibe-ba579.firebasestorage.app",
+  messagingSenderId: "875537548934",
+  appId: "1:875537548934:web:02849083e528b4261fb307"
+};
+const ROOT = 'mugunghwaRooms/';
+/* ---- 조절 값 ---- */
+const AWAY_MIN = 3000, AWAY_MAX = 8000;  // 술래가 뒤돌아 있는 시간(ms) — 구호 속도가 여기에 맞춰 바뀜
+const LOOK_MIN = 2500, LOOK_MAX = 4000;  // 술래가 돌아보는 시간(ms)
+const GRACE = 250;                       // 돌아본 직후 이만큼(ms)은 봐줌 (반응 시간·인터넷 지연)
+const WRONG_LOCK = 1400;                 // 틀리면 잠깐 못 누름(ms)
+const CAUGHT_LOCK = 1400;                // 걸리면 잠깐 못 누름(ms)
+const NUMS = [1,2,3,4,5,6,7,8,9,10,11,12,51,52,53,54,55,56,57,58,59,60,61,62,63];
+
+/* 22개정 5-2 사회(우리 역사) 단원별 객관식 — [문제, [보기 4개], 정답 번호(0부터)] */
+const UNITS = [
+{name:"고대 (선사~고조선·여러 나라)", qs:[
+["돌을 깨뜨려 만든 도구를 쓰던 시대는?",["구석기 시대","신석기 시대","청동기 시대","철기 시대"],0],
+["구석기 시대의 대표적인 도구는?",["주먹도끼","반달 돌칼","청동 거울","빗살무늬 토기"],0],
+["구석기 시대 사람들이 살던 곳은?",["동굴이나 막집","기와집","초가집","성"],0],
+["구석기 시대 사람들은 어떻게 먹을거리를 얻었나요?",["사냥과 채집","벼농사","시장에서 사기","가축 시장"],0],
+["돌을 갈아서 만든 도구를 처음 쓴 시대는?",["구석기 시대","신석기 시대","청동기 시대","철기 시대"],1],
+["신석기 시대의 대표 토기는?",["빗살무늬 토기","민무늬 토기","청자","백자"],0],
+["신석기 시대에 처음 시작된 것은?",["농사와 정착 생활","불 사용","철 무기 사용","글자 사용"],0],
+["신석기 시대 사람들이 땅을 파고 지은 집은?",["움집","막집","한옥","궁궐"],0],
+["실을 뽑을 때 쓴 신석기 시대 도구는?",["가락바퀴","주먹도끼","비파형 동검","덩이쇠"],0],
+["곡식을 갈 때 쓴 신석기 시대 도구는?",["갈판과 갈돌","청동 방울","반달 돌칼","찍개"],0],
+["곡식의 이삭을 자를 때 쓴 청동기 시대 도구는?",["반달 돌칼","주먹도끼","가락바퀴","청동 검"],0],
+["청동기 시대 지배자의 무덤은?",["고인돌","무령왕릉","첨성대","석굴암"],0],
+["청동기 시대의 토기는?",["민무늬 토기","빗살무늬 토기","청자","분청사기"],0],
+["청동 거울·청동 방울은 주로 누가 썼을까요?",["제사를 지내는 지배자","농사짓는 백성","어린아이","노비"],0],
+["청동기 시대에 생긴 변화로 알맞은 것은?",["지배하는 사람과 지배받는 사람이 생김","처음으로 불을 씀","모두가 똑같이 살았음","동굴에서만 삶"],0],
+["우리 역사에서 처음 세워진 나라는?",["고조선","고구려","부여","신라"],0],
+["고조선을 세운 사람은?",["단군왕검","주몽","온조","박혁거세"],0],
+["'널리 인간을 이롭게 하라'는 고조선의 건국 이념은?",["홍익인간","화랑도","탕평책","실학"],0],
+["고조선 사회를 다스리던 법은?",["8조법","경국대전","대전통편","헌법"],0],
+["고조선 사람들이 만든 대표적인 청동 검은?",["비파형 동검","세형 동검","칠지도","환두대도"],0],
+["8조법에 담긴 내용으로 알맞은 것은?",["남을 죽인 사람은 사형에 처한다","모든 사람은 과거를 본다","왕은 백성이 뽑는다","세금은 내지 않는다"],0],
+["고조선을 멸망시킨 나라는?",["한나라","당나라","수나라","일본"],0],
+["고조선이 무너진 뒤 만주 쑹화강 근처에 세워진 나라는?",["부여","가야","신라","발해"],0],
+["삼한(마한·진한·변한)이 있던 곳은?",["한반도 남쪽","만주 북쪽","제주도만","일본"],0],
+["철기 시대에 새로 널리 쓰인 것은?",["쇠로 만든 농기구와 무기","주먹도끼","빗살무늬 토기","막집"],0]
+]},
+{name:"삼국 시대 (통일 신라·발해 포함)", qs:[
+["고구려를 세운 사람은?",["주몽","온조","박혁거세","김수로"],0],
+["백제를 세운 사람은?",["주몽","온조","박혁거세","김수로"],1],
+["신라를 세운 사람은?",["주몽","온조","박혁거세","김수로"],2],
+["금관가야를 세운 사람은?",["주몽","온조","박혁거세","김수로"],3],
+["영토를 크게 넓혀 이름에 '땅을 넓혔다'는 뜻이 담긴 고구려 왕은?",["광개토대왕","장수왕","진흥왕","근초고왕"],0],
+["도읍을 평양으로 옮기고 남쪽으로 영토를 넓힌 고구려 왕은?",["근초고왕","장수왕","성왕","진흥왕"],1],
+["광개토대왕의 업적을 새겨 놓은 비석은?",["북한산 순수비","광개토대왕릉비","첨성대","칠지도"],1],
+["4세기에 백제의 전성기를 이끈 왕은?",["근초고왕","장수왕","무령왕","진흥왕"],0],
+["도읍을 사비(부여)로 옮긴 백제 왕은?",["온조왕","근초고왕","성왕","광개토대왕"],2],
+["한강 유역을 차지하고 영토를 크게 넓힌 신라 왕은?",["진흥왕","장수왕","근초고왕","박혁거세"],0],
+["진흥왕이 넓힌 땅을 돌아보고 세운 비석은?",["광개토대왕릉비","순수비","칠지도","금동대향로"],1],
+["신라에서 청소년들이 함께 무예와 학문을 익힌 단체는?",["화랑도","향약","서원","의병"],0],
+["별과 하늘을 관측하던 신라의 건축물은?",["첨성대","석굴암","안시성","무령왕릉"],0],
+["첨성대를 세운 신라의 여왕은?",["선덕여왕","진덕여왕","진성여왕","소서노"],0],
+["가야가 특히 유명했던 자원은?",["철","소금","비단","금"],0],
+["가야는 어떤 모습의 나라였나요?",["여러 작은 나라가 모인 연맹","왕 한 명이 다스린 큰 나라","섬나라","고구려의 한 지방"],0],
+["삼국이 한강 유역을 차지하려 한 까닭으로 알맞은 것은?",["땅이 기름지고 중국과 교류하기 좋아서","사막이 넓어서","눈이 많이 와서","산이 높아 숨기 좋아서"],0],
+["삼국 가운데 한강 유역을 가장 먼저 차지해 발전한 나라는?",["고구려","백제","신라","가야"],1],
+["무령왕릉은 어느 나라 왕의 무덤인가요?",["고구려","백제","신라","가야"],1],
+["춤추는 사람들이 그려진 무용총 벽화는 어느 나라 것인가요?",["고구려","백제","신라","가야"],0],
+["백제 금동대향로는 어느 나라 문화유산인가요?",["고구려","백제","신라","가야"],1],
+["신라의 도읍은 지금의 어디인가요?",["평양","공주","경주","서울"],2],
+["살수에서 수나라 군대를 크게 물리친 고구려 장군은?",["을지문덕","계백","김유신","강감찬"],0],
+["안시성에서 당나라 군대를 막아 낸 나라는?",["고구려","백제","신라","가야"],0],
+["삼국 통일을 위해 신라가 손잡은 나라는?",["당나라","수나라","일본","거란"],0],
+["당나라와 손잡는 외교를 펼치고 뒤에 왕(태종 무열왕)이 된 사람은?",["김춘추","김유신","계백","을지문덕"],0],
+["황산벌에서 결사대 5천 명으로 신라군과 싸운 백제 장군은?",["계백","김유신","을지문덕","연개소문"],0],
+["삼국 가운데 가장 먼저 멸망한 나라는?",["백제","고구려","신라","당"],0],
+["신라가 당나라 군대를 몰아낸 싸움은?",["매소성·기벌포 전투","살수 대첩","귀주 대첩","한산도 대첩"],0],
+["삼국 통일을 완성하고 바다의 용이 되어 나라를 지키겠다고 한 왕은?",["문무왕","진흥왕","법흥왕","장수왕"],0],
+["통일 신라 때 지어진 불교 문화유산은?",["불국사와 석굴암","경복궁","수원 화성","첨성대"],0],
+["'에밀레종'으로도 불리는 통일 신라의 종은?",["성덕 대왕 신종","보신각종","상원사 동종","에밀레 북"],0],
+["청해진을 세워 바다 무역을 이끈 사람은?",["장보고","최치원","원효","대조영"],0],
+["고구려 사람들을 이끌고 발해를 세운 사람은?",["대조영","왕건","궁예","견훤"],0],
+["발해가 이어받았다고 밝힌 나라는?",["고구려","백제","신라","가야"],0],
+["발해를 부르던 '바다 동쪽의 번성한 나라'라는 이름은?",["해동성국","코리아","조선","삼한"],0],
+["당나라에서 과거에 합격해 글솜씨로 이름을 떨친 신라 사람은?",["최치원","장보고","김유신","원효"],0],
+["불교를 백성들에게 쉽게 널리 알린 신라의 스님은?",["원효","의천","지눌","서산 대사"],0]
+]},
+{name:"고려 시대", qs:[
+["고려를 세운 사람은?",["왕건","이성계","궁예","견훤"],0],
+["고려의 도읍은?",["개경","한양","경주","평양"],0],
+["후삼국을 통일한 나라는?",["고려","후백제","후고구려","발해"],0],
+["후백제를 세운 사람은?",["견훤","궁예","왕건","대조영"],0],
+["과거 제도를 처음 실시한 고려 왕은?",["광종","태조","공민왕","성종"],0],
+["말솜씨로 거란 장수와 담판을 지어 강동 6주를 얻은 사람은?",["서희","강감찬","윤관","최영"],0],
+["귀주에서 거란군을 크게 물리친 장군은?",["강감찬","을지문덕","이순신","권율"],0],
+["별무반을 만들어 여진을 정벌한 사람은?",["윤관","서희","최무선","정몽주"],0],
+["몽골이 쳐들어오자 고려 정부가 도읍을 옮긴 곳은?",["강화도","제주도","울릉도","거제도"],0],
+["몽골에 끝까지 맞서 싸운 고려의 군대는?",["삼별초","별무반","화랑도","의병"],0],
+["부처의 힘으로 몽골을 물리치려는 마음을 담아 만든 것은?",["팔만대장경","직지심체요절","훈민정음","경국대전"],0],
+["팔만대장경판이 보관된 절은?",["해인사","불국사","통도사","부석사"],0],
+["현재 남아 있는 세계에서 가장 오래된 금속 활자 책은?",["직지심체요절","팔만대장경","삼국사기","동의보감"],0],
+["무늬를 파낸 자리에 다른 흙을 채워 만든 고려의 도자기는?",["상감 청자","분청사기","백자","빗살무늬 토기"],0],
+["외국 상인들이 드나든 고려의 국제 무역항은?",["벽란도","청해진","제물포","부산포"],0],
+["'코리아'라는 이름이 나온 나라는?",["고려","고구려","조선","신라"],0],
+["화약과 화포를 만들어 왜구를 물리친 사람은?",["최무선","장영실","문익점","최영"],0],
+["원나라에서 목화씨를 들여와 백성들이 따뜻한 옷을 입게 한 사람은?",["문익점","최무선","정몽주","정도전"],0],
+["원나라의 간섭에서 벗어나려고 개혁을 펼친 고려 왕은?",["공민왕","광종","태조","성종"],0],
+["위화도에서 군대를 돌려 권력을 잡은 장군은?",["이성계","최영","강감찬","윤관"],0],
+["끝까지 고려를 지키려다 선죽교에서 죽임을 당한 사람은?",["정몽주","정도전","이방원","최무선"],0],
+["고려 시대 김부식이 쓴 역사책은?",["삼국사기","삼국유사","고려사","조선왕조실록"],0],
+["일연 스님이 단군 이야기를 담아 쓴 역사책은?",["삼국유사","삼국사기","동국통감","발해고"],0],
+["고려 시대 무신들이 권력을 잡은 사건은?",["무신 정변","갑신정변","위화도 회군","임진왜란"],0],
+["고려를 침입한 나라가 아닌 것은?",["청나라","거란","여진","몽골"],0]
+]},
+{name:"조선 시대", qs:[
+["조선을 세운 사람은?",["이성계","왕건","이방원","정도전"],0],
+["조선의 도읍은?",["한양","개경","경주","평양"],0],
+["조선의 기틀을 다지고 한양 도읍 설계에 힘쓴 사람은?",["정도전","정몽주","장영실","이황"],0],
+["조선의 으뜸 궁궐은?",["경복궁","창덕궁","덕수궁","경희궁"],0],
+["훈민정음을 만든 왕은?",["세종 대왕","태조","정조","영조"],0],
+["훈민정음의 뜻은?",["백성을 가르치는 바른 소리","나라를 지키는 소리","왕의 말씀","하늘의 글"],0],
+["세종 때 학자들이 모여 연구한 기관은?",["집현전","규장각","성균관","향교"],0],
+["비의 양을 재는 기구는?",["측우기","해시계","물시계","혼천의"],0],
+["스스로 시각을 알려 주는 물시계 자격루를 만든 사람은?",["장영실","정약용","김정호","최무선"],0],
+["그림자로 시각을 알려 주는 해시계는?",["앙부일구","자격루","측우기","거중기"],0],
+["세종 때 북쪽 영토를 넓혀 설치한 것은?",["4군 6진","강동 6주","동북 9성","청해진"],0],
+["조선의 기본 법전 경국대전을 완성한 왕은?",["성종","세종","태조","정조"],0],
+["1592년 일본이 쳐들어온 전쟁은?",["임진왜란","병자호란","6·25 전쟁","귀주 대첩"],0],
+["거북선을 이끌고 바다에서 일본군을 물리친 장군은?",["이순신","권율","곽재우","김시민"],0],
+["학이 날개를 펼친 모양으로 적을 에워싼 이순신의 전투는?",["한산도 대첩","명량 해전","행주 대첩","진주 대첩"],0],
+["12척의 배로 일본 수군을 물리친 해전은?",["명량 해전","한산도 대첩","노량 해전","살수 대첩"],0],
+["행주산성에서 일본군을 크게 물리친 장군은?",["권율","이순신","강감찬","을지문덕"],0],
+["붉은 옷을 입고 의병을 이끈 '홍의 장군'은?",["곽재우","권율","김시민","사명 대사"],0],
+["청나라가 쳐들어오자 인조가 피란한 곳은?",["남한산성","강화도","행주산성","수원 화성"],0],
+["청나라가 쳐들어온 전쟁은?",["병자호란","임진왜란","정유재란","무신 정변"],0],
+["여러 세력을 고르게 등용하는 탕평책을 펼친 왕은?",["영조","세종","연산군","태조"],0],
+["규장각을 세우고 수원 화성을 쌓은 왕은?",["정조","영조","세종","숙종"],0],
+["수원 화성을 쌓을 때 쓰인 거중기를 설계한 사람은?",["정약용","장영실","박지원","김정호"],0],
+["실제 생활에 도움이 되는 학문을 연구한 것은?",["실학","성리학","불교","동학"],0],
+["대동여지도를 만든 사람은?",["김정호","정약용","박지원","정선"],0],
+["서양과 교류하지 않겠다는 뜻으로 척화비를 세운 사람은?",["흥선 대원군","고종","정조","세종"],0],
+["1876년 일본과 맺은 불평등 조약은?",["강화도 조약","을사늑약","정전 협정","한일 병합 조약"],0],
+["전봉준이 이끈 농민들의 개혁 운동은?",["동학 농민 운동","3·1 운동","갑신정변","국채 보상 운동"],0],
+["김옥균 등이 일으킨 개혁 시도는?",["갑신정변","무신 정변","병자호란","위화도 회군"],0],
+["1897년 고종이 나라 이름을 바꾸어 세운 나라는?",["대한 제국","대한민국","고려","조선"],0]
+]},
+{name:"일제 강점기 ~ 6·25 전쟁", qs:[
+["1905년 일본이 대한 제국의 외교권을 빼앗은 조약은?",["을사늑약","강화도 조약","정전 협정","5·10 조약"],0],
+["하얼빈에서 이토 히로부미를 처단한 사람은?",["안중근","윤봉길","이봉창","김구"],0],
+["나랏빚을 갚으려고 국민이 돈을 모은 운동은?",["국채 보상 운동","물산 장려 운동","새마을 운동","금 모으기 운동"],0],
+["일본이 우리나라의 국권을 완전히 빼앗은 해는?",["1910년","1876년","1919년","1945년"],0],
+["1919년 전국에서 '대한 독립 만세'를 외친 운동은?",["3·1 운동","동학 농민 운동","6·10 만세 운동","4·19 혁명"],0],
+["3·1 운동 때 아우내 장터에서 만세 운동을 이끈 학생은?",["유관순","안중근","윤봉길","김구"],0],
+["3·1 운동 뒤 중국 상하이에 세운 정부는?",["대한민국 임시 정부","조선 총독부","대한 제국","통감부"],0],
+["봉오동 전투에서 일본군을 물리친 독립군 지도자는?",["홍범도","김좌진","김구","안창호"],0],
+["청산리 전투에서 크게 이긴 독립군 지도자는?",["김좌진","홍범도","윤봉길","이순신"],0],
+["훙커우 공원에서 일본 장군들에게 폭탄을 던진 사람은?",["윤봉길","이봉창","안중근","유관순"],0],
+["한인 애국단을 만들고 임시 정부를 이끈 사람은?",["김구","이승만","안중근","방정환"],0],
+["임시 정부가 만든 군대는?",["한국광복군","별무반","삼별초","의병"],0],
+["일제가 우리 이름을 일본식으로 바꾸게 한 정책은?",["창씨개명","단발령","탕평책","호패법"],0],
+["우리말 사전을 만들려고 노력한 단체는?",["조선어 학회","신간회","독립 협회","집현전"],0],
+["'어린이'라는 말을 널리 쓰고 어린이날을 만든 사람은?",["방정환","주시경","윤동주","안창호"],0],
+["일제 강점기에 「서시」 등 시로 독립의 뜻을 지킨 시인은?",["윤동주","방정환","김소월","정지용"],0],
+["우리 민족이 광복을 맞은 날은?",["1945년 8월 15일","1919년 3월 1일","1950년 6월 25일","1948년 5월 10일"],0],
+["광복 뒤 남북을 나눈 선은?",["38도선","휴전선","국경선","적도"],0],
+["1948년 5월 10일 남한에서 처음 실시된 것은?",["민주적인 총선거","3·1 운동","정전 협정","인천 상륙 작전"],0],
+["1948년 8월 15일에 수립된 것은?",["대한민국 정부","대한 제국","임시 정부","조선 총독부"],0],
+["대한민국의 첫 대통령은?",["이승만","김구","박정희","윤보선"],0],
+["1950년 6월 25일 북한의 남침으로 시작된 전쟁은?",["6·25 전쟁","임진왜란","병자호란","청일 전쟁"],0],
+["6·25 전쟁 때 전세를 바꾼 국군과 유엔군의 작전은?",["인천 상륙 작전","한산도 대첩","살수 대첩","청산리 전투"],0],
+["중국군이 개입해 국군과 유엔군이 서울에서 다시 물러난 일은?",["1·4 후퇴","위화도 회군","강화도 천도","인천 상륙"],0],
+["1953년 전쟁을 멈추기로 맺은 협정은?",["정전 협정","을사늑약","강화도 조약","한일 협정"],0],
+["정전 협정 뒤 남북을 나눈 선은?",["휴전선","38도선","압록강","한강"],0],
+["6·25 전쟁이 남긴 아픔으로 알맞은 것은?",["이산가족이 생김","한글이 사라짐","고려가 멸망함","왕이 다시 생김"],0]
+]}
+];
+
+/* 넌센스 퀴즈 — [문제, [보기 4개], 정답 번호(0부터)] */
+const NONSENSE = [
+["세상에서 가장 가난한 왕은?",["최저임금","세종대왕","광개토대왕","고양이왕"],0],
+["왕이 넘어지면?",["킹콩","왕방울","꽈당왕","왕창"],0],
+["바나나가 웃으면?",["바나나킥","바나나우유","하하나나","바나나껍질"],0],
+["소가 웃으면?",["우하하","음메헤헤","소소소","깔깔소"],0],
+["세상에서 가장 뜨거운 과일은?",["천도복숭아","불사과","용과","고추"],0],
+["오리가 얼면?",["언덕","오리무중","얼음오리","꽥꽥"],0],
+["아몬드가 죽으면?",["다이아몬드","땅콩","호두","잣"],0],
+["딸기가 회사에서 잘리면?",["딸기시럽","딸기잼","딸기우유","산딸기"],0],
+["자동차를 톡 치면?",["카톡","빵빵","부릉","쿵"],0],
+["물고기의 반대말은?",["불고기","산고기","새고기","물오리"],0],
+["새우가 주인공인 드라마는?",["대하드라마","새우깡 드라마","바다 드라마","새우 극장"],0],
+["왕이 궁에 들어가기 싫을 때 하는 말은?",["궁시렁궁시렁","왕왕","싫어궁","궁금해"],0],
+["칼이 정색하면?",["검정색","빨간색","칼칼해","날카롭다"],0],
+["할아버지가 가장 좋아하는 돈은?",["할머니","용돈","세뱃돈","동전"],0],
+["세상에서 가장 지루한 중학교는?",["로딩중","공부중","수업중","쉬는중"],0],
+["화장실에서 방금 나온 사람은 어느 나라 사람?",["일본 사람","미국 사람","중국 사람","영국 사람"],0],
+["모든 사람을 일으켜 세울 수 있는 숫자는?",["다섯","하나","열","백"],0],
+["깨뜨리면 칭찬받는 것은?",["신기록","유리창","접시","약속"],0],
+["개 중에 가장 아름다운 개는?",["무지개","진돗개","강아지","베개"],0],
+["세 사람만 탈 수 있는 차는?",["인삼차","택시","버스","기차"],0],
+["눈이 녹으면?",["눈물","물","얼음","눈사람"],0],
+["소금의 유통기한은?",["천일","백일","하루","영원"],0],
+["경찰서의 반대말은?",["경찰앉아","도둑서","소방서","경찰누워"],0],
+["벌레 중에 가장 빠른 벌레는?",["바퀴벌레","굼벵이","달팽이","애벌레"],0],
+["가장 억울한 도형은?",["원통","삼각형","사각형","별"],0],
+["빨간 길에 동전 하나가 떨어져 있으면?",["홍길동전","빨간동전","길동전","주운 돈"],0],
+["반성문을 영어로 하면?",["글로벌","소리","미안해요","쏘리"],0],
+["세상에서 가장 큰 코는?",["멕시코","코끼리 코","딸기코","들창코"],0],
+["먹으면 먹을수록 늘어나는 것은?",["나이","몸무게","밥","간식"],0],
+["미소의 반대말은?",["당기소","울음","찡그림","얼굴"],0],
+["세상에서 가장 빠른 닭은?",["후다닥","꼬끼오","통닭","병아리"],0],
+["진짜 문제가 많은 것은?",["시험지","교과서","공책","필통"],0],
+["사과가 웃으면?",["풋사과","빨간사과","사과즙","사과나무"],0],
+["가장 비싼 새는?",["백조","참새","까치","독수리"],0],
+["서울이 추우면?",["서울시립","서울역","얼음서울","겨울서울"],0],
+];
+UNITS.push({name:"넌센스 퀴즈 🤪", qs:NONSENSE});
+
+/* ---------------- 공통 ---------------- */
+const $ = id => document.getElementById(id);
+const SYL = '무궁화꽃이피었습니다'.split('');
+let db, offset = 0;
+const sNow = () => Date.now() + offset;
+const TS = () => firebase.database.ServerValue.TIMESTAMP;
+const rnd = (a,b) => a + Math.random()*(b-a);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function phase(c,t){ if(!c||t<c.a) return 'ready'; if(t<c.l) return 'away'; return 'look'; }
+function sylLit(c,t){ // 지금까지 불린 글자 수
+  if(t<c.a) return 0; if(t>=c.l) return 10;
+  const w=arr(c.w), tot=w.reduce((x,y)=>x+y,0), dur=c.l-c.a; let acc=0;
+  for(let i=0;i<10;i++){acc+=w[i]; if(t < c.a+dur*acc/tot) return i+1;} return 10;
+}
+const arr = x => x ? Object.values(x) : [];
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function standings(players){
+  const arr=Object.entries(players||{}).map(([n,p])=>({n:+n,...p}));
+  arr.sort((a,b)=>{ if(a.fin&&b.fin) return a.fin-b.fin; if(a.fin) return -1; if(b.fin) return 1;
+    return (b.pos||0)-(a.pos||0) || (b.ok||0)-(a.ok||0) || (a.cc||0)-(b.cc||0) || a.n-b.n; });
+  return arr;
+}
+
+/* ---------------- 교사 ---------------- */
+const T = {code:null, ref:null, R:null, toks:{}, sched:-1, sound:true, lastPh:null, lastLit:0, ending:false, ac:null};
+function beep(f,d,type='sine',v=.15){ if(!T.sound) return; try{ T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=T.ac.createOscillator(), g=T.ac.createGain(); o.type=type; o.frequency.value=f; g.gain.value=v;
+  g.gain.exponentialRampToValueAtTime(.0001,T.ac.currentTime+d); o.connect(g).connect(T.ac.destination); o.start(); o.stop(T.ac.currentTime+d);}catch(e){} }
+
+async function newRoom(){
+  for(let k=0;k<40;k++){
+    const c=String(Math.floor(1000+Math.random()*9000));
+    // 이미 쓰는 번호면 건너뜀 (트랜잭션: 비어 있을 때만 차지)
+    const r=await db.ref(ROOT+c+'/created').transaction(v=> v ? undefined : Date.now());
+    if(r.committed){
+      await db.ref(ROOT+c).update({created:TS(),state:'lobby',units:[1],goal:10,signal:true,finN:0});
+      return c;
+    }
+  }
+  throw new Error('방 번호를 못 만들었어요');
+}
+async function teacherInit(){
+  $('T').classList.remove('hide');
+  $('stuUrl').textContent = location.origin + location.pathname;
+  // 단원 목록
+  $('tUnits').innerHTML = UNITS.map((u,i)=>`<label><input type="checkbox" value="${i}"> ${esc(u.name)} <small>${u.qs.length}문제</small></label>`).join('');
+  $('tUnits').onchange = ()=>{ const v=[...$('tUnits').querySelectorAll('input:checked')].map(x=>+x.value); T.ref.update({units:v}); };
+  $('tGoal').onchange = ()=>T.ref.update({goal:+$('tGoal').value});
+  $('tSignal').onchange = ()=>T.ref.update({signal:$('tSignal').checked});
+  $('tNewRoom').onclick = async()=>{ if(!confirm('새 방을 만들까요? 학생들은 새 번호로 다시 들어와야 해요.')) return; await openRoom(await newRoom()); };
+  $('tStart').onclick = startGame;
+  $('tPause').onclick = togglePause;
+  $('tStop').onclick = ()=>{ if(confirm('게임을 끝내고 순위를 볼까요?')) T.ref.update({state:'end'}); };
+  $('tAgain').onclick = resetGame;
+  $('tSound').onclick = ()=>{ T.sound=!T.sound; $('tSound').textContent=T.sound?'🔊':'🔇'; };
+  let code=null; try{code=localStorage.getItem('mgTeacherRoom')}catch(e){}
+  if(code){ const s=await db.ref(ROOT+code+'/created').once('value'); if(!s.exists()) code=null; }
+  if(!code) code=await newRoom();
+  await openRoom(code);
+  setInterval(teacherTick,80);
+}
+async function openRoom(code){
+  if(T.ref) T.ref.off();
+  T.code=code; try{localStorage.setItem('mgTeacherRoom',code)}catch(e){}
+  $('tCode').textContent=code; $('tCode2').textContent=code;
+  $('toks').innerHTML=''; T.toks={};
+  T.ref=db.ref(ROOT+code);
+  T.ref.on('value', s=>{ T.R=s.val()||{}; teacherRender(); });
+}
+function show(id){ for(const x of ['tLobby','tPlay','tEnd']) $(x).classList.toggle('hide',x!==id); }
+function teacherRender(){
+  const R=T.R; const st=R.state||'lobby';
+  if(st==='lobby'){
+    show('tLobby');
+    const units=arr(R.units);
+    $('tUnits').querySelectorAll('input').forEach(x=>x.checked=units.includes(+x.value));
+    $('tGoal').value=R.goal||10; $('tSignal').checked=R.signal!==false;
+    const ps=R.players||{}; const ns=Object.keys(ps).map(Number).sort((a,b)=>a-b);
+    $('tJoined').innerHTML = ns.length ? ns.map(n=>`<span class="chip ${ps[n].on?'':'off'}">${n}번</span>`).join('') : '<span class="hint">아직 아무도 안 들어왔어요</span>';
+    $('tCount').textContent = ns.filter(n=>ps[n].on).length+'명';
+  } else if(st==='play'||st==='pause'){
+    show('tPlay'); $('tPause').textContent = st==='pause'?'계속하기':'일시정지';
+    renderField();
+  } else if(st==='end'){
+    show('tEnd'); renderEnd();
+  }
+}
+function newCycle(a,n){
+  const away=rnd(AWAY_MIN,AWAY_MAX), look=rnd(LOOK_MIN,LOOK_MAX);
+  const mode=Math.random(); let w;
+  if(mode<.35) w=SYL.map(()=>1);                                   // 고르게
+  else if(mode<.65) w=SYL.map((_,i)=>i<5?1.7:0.5);                // 천천히 하다가 막판에 빨리!
+  else if(mode<.8) w=SYL.map((_,i)=>i===9?3:0.8);                 // "...니~~~~ 다!"
+  else w=SYL.map(()=>0.6+Math.random()*1.2);                      // 들쭉날쭉
+  return {a:Math.round(a), l:Math.round(a+away), e:Math.round(a+away+look), w, n};
+}
+async function startGame(){
+  const units=arr(T.R.units);
+  if(!units.length){ $('tStartMsg').textContent='문제 단원을 하나 이상 골라 주세요.'; return; }
+  $('tStartMsg').textContent='';
+  beep(660,.05,'sine',.02); // 소리 켜기 (브라우저 허용용)
+  T.sched=-1; T.ending=false;
+  await T.ref.update({state:'play', finN:0, cycle:newCycle(sNow()+3500,0)});
+}
+function togglePause(){
+  if(T.R.state==='pause'){ T.sched=-1; T.ref.update({state:'play', cycle:newCycle(sNow()+2500,(T.R.cycle?T.R.cycle.n:0)+1)}); }
+  else T.ref.update({state:'pause'});
+}
+async function resetGame(){
+  const ps=T.R.players||{}; const up={state:'lobby',finN:0,cycle:null};
+  for(const n in ps){
+    if(!ps[n].on) up['players/'+n]=null;   // 지금 접속 안 한 학생은 명단에서 뺌
+    else Object.assign(up,{['players/'+n+'/pos']:0,['players/'+n+'/ok']:0,['players/'+n+'/cc']:0,['players/'+n+'/fin']:null,['players/'+n+'/ct']:null});
+  }
+  await T.ref.update(up);
+}
+function teacherTick(){
+  const R=T.R; if(!R) return;
+  const st=R.state, c=R.cycle, t=sNow();
+  if(st==='play' && c){
+    if(t > c.e-900 && T.sched!==c.n){ T.sched=c.n; T.ref.child('cycle').set(newCycle(c.e,c.n+1)); }
+    // 모두 도착하면 자동으로 끝
+    const ps=Object.values(R.players||{}).filter(p=>p.on||p.fin);
+    if(!T.ending && ps.length && ps.every(p=>p.fin)){ T.ending=true; setTimeout(()=>T.ref.update({state:'end'}),2500); }
+  }
+  if((st!=='play'&&st!=='pause')||!c) return;
+  const ph = st==='pause' ? 'pause' : phase(c,t);
+  // 구호
+  const ch=$('tChant');
+  if(ph==='pause'){ ch.className='chant'; ch.innerHTML='<span class="msg">⏸ 잠깐 멈춤</span>'; }
+  else if(ph==='ready'){ const s=Math.ceil((c.a-t)/1000); ch.className='chant'; ch.innerHTML=`<span class="msg">준비… ${s>0?s:''}</span>`; }
+  else { const lit=sylLit(c,t); ch.className='chant'+(ph==='look'?' look':'');
+    ch.innerHTML=SYL.map((x,i)=>`<span class="${i<lit?'on':''}">${x}</span>`).join('');
+    if(ph==='away' && lit!==T.lastLit && lit>0) beep(520+lit*28,.07,'triangle',.08);
+    T.lastLit=lit; }
+  if(ph!==T.lastPh){
+    if(ph==='look'){ beep(880,.12,'square',.12); setTimeout(()=>beep(1175,.25,'square',.12),120); }
+    T.lastPh=ph;
+  }
+  $('tagger').setAttribute('class', ph==='look'?'front':'back');
+  $('field').classList.toggle('looking', ph==='look');
+  // 가운데 큰 글씨
+  let msg='';
+  if(ph==='look'){
+    const hit=Object.entries(R.players||{}).filter(([n,p])=>p.ct && p.ct>=c.l).map(([n])=>n+'번');
+    msg = hit.length ? `걸렸다!<small>${hit.join(' · ')}</small>` : '👀';
+  } else if(ph==='ready') msg='';
+  $('bigMsg').innerHTML=msg;
+  $('bigMsg').style.color = ph==='look' ? '#fff' : '';
+  renderField(true);
+}
+function renderField(light){
+  const R=T.R, ps=R.players||{}, goal=R.goal||10, t=sNow();
+  const ns=Object.keys(ps).map(Number).sort((a,b)=>a-b);
+  const box=$('toks'), W=$('field').clientWidth||1200;
+  const size=Math.max(28,Math.min(58,(W*0.92)/Math.max(ns.length,1)*0.82));
+  box.style.setProperty('--ts',size+'px');
+  for(const k in T.toks){ if(!ps[k]){ T.toks[k].remove(); delete T.toks[k]; } }
+  ns.forEach((n,i)=>{
+    const p=ps[n]; let el=T.toks[n];
+    if(!el){ el=document.createElement('div'); el.className='tok'; box.appendChild(el); T.toks[n]=el; }
+    const pos=Math.min(p.pos||0,goal);
+    const x = ns.length===1 ? 50 : 4+i*(92/(ns.length-1));
+    const y = 93 - (93-30)*(p.fin?1:pos/goal);
+    el.style.left=x+'%'; el.style.top=y+'%';
+    const hit = p.ct && t-p.ct<1800;
+    el.className='tok'+(p.on||p.fin?'':' off')+(hit?' hit':'')+(p.fin?' fin':'');
+    const html=`${n}${p.fin?`<span class="medal">${p.fin}등</span>`:''}${hit?'<span class="bub">한 칸 뒤로!</span>':''}`;
+    if(el._h!==html){ el.innerHTML=html; el._h=html; }
+  });
+  if(light) return;
+  const sd=standings(ps);
+  $('rankList').innerHTML = sd.filter(p=>p.fin).map(p=>`<div class="rk"><span class="n">${p.fin}</span>${p.n}번</div>`).join('') || '<div class="hint">아직 없어요</div>';
+  $('leadList').innerHTML = sd.filter(p=>!p.fin).slice(0,6).map(p=>`<div class="rk"><span class="n g">🏃</span>${p.n}번<span class="p">${p.pos||0}/${goal}칸</span></div>`).join('');
+}
+function renderEnd(){
+  const sd=standings(T.R.players); const goal=T.R.goal||10;
+  const top=sd.slice(0,3); const order=[1,0,2];
+  $('podium').innerHTML = order.filter(i=>top[i]).map(i=>{const h=[150,110,80][i];
+    return `<div class="pod" style="padding-top:${h/3}px;min-height:${h+70}px"><span>${['🥇','🥈','🥉'][i]} ${i+1}등</span><b>${top[i].n}</b><span style="font-size:17px;color:#9a8a76">${top[i].fin?'도착!':(top[i].pos||0)+'칸'}</span></div>`}).join('');
+  $('endList').innerHTML = sd.slice(3).map((p,i)=>`<div>${i+4}등 · ${p.n}번 <i>${p.fin?'도착':(p.pos||0)+'/'+goal+'칸'}</i></div>`).join('');
+}
+
+/* ---------------- 학생 ---------------- */
+const S = {code:null, num:null, ref:null, R:null, me:null, pool:[], pi:0, q:null, busy:false, poolKey:'', gridRef:null};
+function studentInit(){
+  $('S').classList.remove('hide');
+  $('sCode').oninput = ()=>{ $('sCode').value=$('sCode').value.replace(/\D/g,''); watchGrid($('sCode').value); };
+  let saved=null; try{saved=JSON.parse(sessionStorage.getItem('mgMe'))}catch(e){}
+  if(saved&&saved.c){ $('sCode').value=saved.c; db.ref(ROOT+saved.c+'/created').once('value').then(s=>{ if(s.exists()) join(saved.c,saved.n); else watchGrid(saved.c); }); }
+  else renderGrid(null);
+  setInterval(studentTick,80);
+}
+function watchGrid(c){
+  if(S.gridRef){ S.gridRef.off(); S.gridRef=null; }
+  if(c.length!==4){ $('sJoinMsg').textContent='선생님 화면의 방 번호 4자리를 넣어요.'; renderGrid(null); return; }
+  db.ref(ROOT+c+'/created').once('value').then(s=>{
+    if(!s.exists()){ $('sJoinMsg').textContent='그런 방이 없어요. 번호를 다시 확인해요.'; renderGrid(null); return; }
+    $('sJoinMsg').textContent='내 번호를 눌러요.';
+    S.gridRef=db.ref(ROOT+c+'/players'); S.gridRef.on('value',x=>renderGrid(x.val()||{}));
+  });
+}
+function renderGrid(ps){
+  if(!ps){ $('sGrid').innerHTML=''; return; }
+  $('sGrid').innerHTML = NUMS.map(n=>`<button class="${ps[n]&&ps[n].on?'taken':''}" data-n="${n}">${n}</button>`).join('');
+  $('sGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n;
+    if(b.classList.contains('taken') && !confirm(n+'번은 이미 들어와 있어요. 내 번호가 맞나요?')) return;
+    join($('sCode').value,n);
+  });
+}
+async function join(c,n){
+  if(S.gridRef){ S.gridRef.off(); S.gridRef=null; }
+  S.code=c; S.num=n; try{sessionStorage.setItem('mgMe',JSON.stringify({c,n}))}catch(e){}
+  S.ref=db.ref(ROOT+c);
+  const meRef=S.ref.child('players/'+n);
+  const s=await meRef.once('value');
+  if(!s.exists()) await meRef.set({pos:0,ok:0,cc:0,on:true});
+  db.ref('.info/connected').on('value',x=>{ if(x.val()){ meRef.child('on').onDisconnect().set(false); meRef.child('on').set(true); } });
+  for(const id of ['sMe1','sMe2','sMe3']) $(id).textContent=n+'번';
+  $('sJoin').classList.add('hide');
+  S.ref.on('value',x=>{ S.R=x.val(); if(!S.R){ location.reload(); return; } S.me=(S.R.players||{})[n]||{}; studentRender(); });
+}
+function sShow(id){ for(const x of ['sJoin','sWait','sGame','sEnd']) $(x).classList.toggle('hide',x!==id); }
+function buildPool(){
+  const units=arr(S.R.units); const key=units.join(',');
+  if(key===S.poolKey && S.pool.length) return;
+  S.poolKey=key; S.pool=[];
+  units.forEach(u=>{ if(UNITS[u]) UNITS[u].qs.forEach(q=>S.pool.push({u,q})); });
+  shuffle(S.pool); S.pi=0; S.q=null;
+}
+function nextQ(){
+  if(!S.pool.length) return;
+  if(S.pi>=S.pool.length){ shuffle(S.pool); S.pi=0; }
+  const {u,q}=S.pool[S.pi++];
+  const idx=shuffle([0,1,2,3]);
+  S.q={tag:UNITS[u].name, text:q[0], opts:idx.map(i=>q[1][i]), ans:idx.indexOf(q[2])};
+  $('sTag').textContent=S.q.tag; $('sQ').textContent=S.q.text;
+  $('sOpts').innerHTML=S.q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');
+  $('sOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>answer(+b.dataset.i,b));
+}
+function studentRender(){
+  const R=S.R, st=R.state||'lobby';
+  if(st==='lobby'){ sShow('sWait'); S.poolKey=''; S.busy=false; hideFb(); return; }
+  if(st==='end'){
+    sShow('sEnd'); const sd=standings(R.players); const rank=sd.findIndex(p=>p.n===S.num)+1;
+    $('sEndTitle').textContent = S.me.fin ? `🌺 ${S.me.fin}등으로 도착!` : '게임 끝!';
+    $('sEndInfo').innerHTML = `전체 ${rank}등 · ${S.me.fin?'도착':(S.me.pos||0)+'칸'}<br>맞힌 문제 ${S.me.ok||0}개 · 걸린 횟수 ${S.me.cc||0}번`;
+    return;
+  }
+  sShow('sGame'); buildPool(); if(!S.q) nextQ();
+  const goal=R.goal||10, pos=Math.min(S.me.pos||0,goal), pct=pos/goal*100;
+  $('sFill').style.width=pct+'%'; $('sRunner').style.left=Math.max(3,Math.min(92,pct))+'%';
+  $('sCnt').textContent=`${pos} / ${goal}칸`;
+  if(S.me.fin){ showFb('done',`🌺 도착! ${S.me.fin}등<small>친구들이 들어올 때까지 TV를 봐요</small>`); }
+}
+function studentTick(){
+  if(!S.R || !$('sEnd').classList.contains('hide') || $('sGame').classList.contains('hide')) return;
+  const R=S.R, c=R.cycle, t=sNow(), sg=$('signal');
+  if(!c){ sg.className='ready'; sg.innerHTML='준비…'; return; }
+  const ph = R.state==='pause' ? 'pause' : phase(c,t);
+  if(ph==='pause'){ sg.className='pause'; sg.innerHTML='⏸ 잠깐 멈춤'; return; }
+  if(ph==='ready'){ sg.className='ready'; sg.innerHTML=`준비… ${Math.max(1,Math.ceil((c.a-t)/1000))}`; return; }
+  if(R.signal===false){ sg.className='hidden'; sg.innerHTML='📺 TV를 보고 눈치껏!'; return; }
+  const lit=sylLit(c,t), mini=SYL.slice(0,lit).join('');
+  if(ph==='away'){ sg.className=''; sg.innerHTML=`술래가 뒤돌아 있어요 — 지금 풀어요!<span class="mini">${mini||'&nbsp;'}</span>`; }
+  else { sg.className='look'; sg.innerHTML='👀 술래가 보고 있어요! 멈춰!<span class="mini">손 떼!</span>'; }
+}
+function showFb(cls,html){ const f=$('fb'); f.className=cls; f.innerHTML=html; }
+function hideFb(){ $('fb').className='hide'; }
+function answer(i,btn){
+  const R=S.R; if(S.busy||!R||R.state!=='play'||S.me.fin) return;
+  const c=R.cycle, t=sNow(), ph=phase(c,t), meRef=S.ref.child('players/'+S.num);
+  if(ph==='ready') return;
+  if(ph==='look' && t>=c.l+GRACE){
+    S.busy=true;
+    meRef.update({pos:Math.max(0,(S.me.pos||0)-1), cc:(S.me.cc||0)+1, ct:TS()});
+    showFb('caught','걸렸다! 😱<small>한 칸 뒤로</small>');
+    setTimeout(()=>{S.busy=false; hideFb();},CAUGHT_LOCK);
+    return;
+  }
+  const goal=R.goal||10;
+  if(i===S.q.ans){
+    S.busy=true; btn.classList.add('right');
+    const pos=(S.me.pos||0)+1;
+    meRef.update({pos:Math.min(pos,goal), ok:(S.me.ok||0)+1});
+    if(pos>=goal){
+      S.ref.child('finN').transaction(x=>(x||0)+1).then(r=>{ if(r.committed) meRef.update({fin:r.snapshot.val(), ft:TS()}); });
+      return;
+    }
+    showFb('good','한 칸 앞으로! 👣');
+    setTimeout(()=>{ S.busy=false; hideFb(); nextQ(); },650);
+  } else {
+    S.busy=true; btn.classList.add('wrong');
+    $('sOpts').children[S.q.ans].classList.add('right');
+    setTimeout(()=>{ S.busy=false; nextQ(); },WRONG_LOCK);
+  }
+}
+
+/* ---------------- 시작 ---------------- */
+(function(){
+  try{ firebase.initializeApp(firebaseConfig); db=firebase.database();
+    db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
+  }catch(e){ $('cfgWarn').classList.remove('hide'); return; }
+  if(location.hash==='#teacher') teacherInit(); else studentInit();
+})();
+</script>
+</body>
+</html>
