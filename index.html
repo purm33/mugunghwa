@@ -96,6 +96,10 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 .rk .n.g{background:#e8e1d6}
 .rk .p{margin-left:auto;color:#9a8a76;font-size:17px}
 /* 술래 그림 */
+#tagger{animation:sway 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+#tagger.back{animation:flick .9s steps(2) infinite}
+@keyframes sway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+@keyframes flick{0%{opacity:1}50%{opacity:.88}}
 #tagger .front{display:none}
 #tagger.front .front{display:inline}
 #tagger.front .back{display:none}
@@ -222,31 +226,38 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
     </div>
     <div id="tMain">
       <div id="field">
-        <svg id="scene" viewBox="100 74 100 128">
-          <!-- 술래: 색동저고리 꼬마 -->
+        <svg id="scene" viewBox="97 64 106 138">
+          <!-- 술래: 으스스한 한복 인형 -->
+          <defs>
+            <radialGradient id="aura"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+            <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151018"/><stop offset="1" stop-color="#2a2030"/></linearGradient>
+          </defs>
           <g id="tagger" class="front" transform="translate(150 106) scale(1.08)">
-            <ellipse cx="0" cy="84" rx="34" ry="6" fill="rgba(0,0,0,.15)"/>
-            <path d="M-21 38 L-36 80 Q0 87 36 80 L21 38Z" fill="#e0405a"/>
-            <path d="M-34 76 Q0 83 34 76 L36 80 Q0 87 -36 80Z" fill="#b52a44"/>
-            <ellipse cx="-10" cy="84" rx="7" ry="3.5" fill="#f29bc0"/><ellipse cx="10" cy="84" rx="7" ry="3.5" fill="#f29bc0"/>
-            <path d="M-19 18 Q0 12 19 18 L23 42 Q0 47 -23 42Z" fill="#ffd84a"/>
+            <ellipse class="back" cx="0" cy="30" rx="60" ry="70" fill="url(#aura)"/>
+            <ellipse cx="0" cy="84" rx="34" ry="6" fill="rgba(0,0,0,.25)"/>
+            <path d="M-21 38 L-36 80 Q0 87 36 80 L21 38Z" fill="#5a1020"/>
+            <path d="M-34 76 Q0 83 34 76 L36 80 Q0 87 -36 80Z" fill="#3a0812"/>
+            <path d="M-12 42 L-16 80 M0 44 L0 82 M12 42 L16 80" stroke="#470b18" stroke-width="1.5"/>
+            <ellipse cx="-10" cy="84" rx="7" ry="3.5" fill="#efe8e0"/><ellipse cx="10" cy="84" rx="7" ry="3.5" fill="#efe8e0"/>
+            <path d="M-19 18 Q0 12 19 18 L23 42 Q0 47 -23 42Z" fill="#2b2238"/>
             <g class="back">
-              <line x1="-18.0" y1="22.0" x2="-20.4" y2="27.6" stroke="#e0405a" stroke-width="10"/><line x1="-20.4" y1="27.6" x2="-22.8" y2="33.2" stroke="#ffd84a" stroke-width="10"/><line x1="-22.8" y1="33.2" x2="-25.2" y2="38.8" stroke="#3aa55c" stroke-width="10"/><line x1="-25.2" y1="38.8" x2="-27.6" y2="44.4" stroke="#3d7fd6" stroke-width="10"/><line x1="-27.6" y1="44.4" x2="-30.0" y2="50.0" stroke="#f29bc0" stroke-width="10"/><circle cx="-30.0" cy="50.0" r="5" fill="#f6d2b0"/><line x1="18.0" y1="22.0" x2="20.4" y2="27.6" stroke="#e0405a" stroke-width="10"/><line x1="20.4" y1="27.6" x2="22.8" y2="33.2" stroke="#ffd84a" stroke-width="10"/><line x1="22.8" y1="33.2" x2="25.2" y2="38.8" stroke="#3aa55c" stroke-width="10"/><line x1="25.2" y1="38.8" x2="27.6" y2="44.4" stroke="#3d7fd6" stroke-width="10"/><line x1="27.6" y1="44.4" x2="30.0" y2="50.0" stroke="#f29bc0" stroke-width="10"/><circle cx="30.0" cy="50.0" r="5" fill="#f6d2b0"/>
-              <circle cx="0" cy="0" r="24" fill="#2b1d14"/>
-              <path d="M0 -24 L0 -4" stroke="#463024" stroke-width="2"/>
-              <ellipse cx="0" cy="24" rx="6" ry="5" fill="#2b1d14"/><ellipse cx="0" cy="32" rx="5.5" ry="5" fill="#2b1d14"/>
-              <ellipse cx="0" cy="40" rx="5" ry="4.5" fill="#2b1d14"/>
-              <path d="M0 45 L-9 52 L-6 44Z M0 45 L9 52 L6 44Z" fill="#e0405a"/><path d="M-2 45 L-5 60 L1 58Z M2 45 L5 60 L-1 58Z" fill="#c5304a"/>
+              <line x1="-18" y1="22" x2="-28" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="-28.5" cy="51" r="4.5" fill="#e9e4ee"/>
+              <line x1="18" y1="22" x2="28" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="28.5" cy="51" r="4.5" fill="#e9e4ee"/>
+              <path d="M-25 2 Q-26 -26 0 -26 Q26 -26 25 2 L27 50 Q14 56 0 53 Q-14 56 -27 50Z" fill="url(#hairG)"/>
+              <path d="M-14 0 L-16 48 M-5 -4 L-6 52 M5 -4 L6 52 M14 0 L16 48" stroke="#3a2f45" stroke-width="1.2" opacity=".8"/>
             </g>
             <g class="front">
-              <line x1="-18.0" y1="22.0" x2="-20.4" y2="27.6" stroke="#e0405a" stroke-width="10" stroke-linecap="butt"/><line x1="-20.4" y1="27.6" x2="-22.8" y2="33.2" stroke="#ffd84a" stroke-width="10" stroke-linecap="butt"/><line x1="-22.8" y1="33.2" x2="-25.2" y2="38.8" stroke="#3aa55c" stroke-width="10" stroke-linecap="butt"/><line x1="-25.2" y1="38.8" x2="-27.6" y2="44.4" stroke="#3d7fd6" stroke-width="10" stroke-linecap="butt"/><line x1="-27.6" y1="44.4" x2="-30.0" y2="50.0" stroke="#f29bc0" stroke-width="10" stroke-linecap="butt"/><circle cx="-30.0" cy="50.0" r="5" fill="#f6d2b0"/><line x1="18.0" y1="22.0" x2="20.4" y2="27.6" stroke="#e0405a" stroke-width="10" stroke-linecap="butt"/><line x1="20.4" y1="27.6" x2="22.8" y2="33.2" stroke="#ffd84a" stroke-width="10" stroke-linecap="butt"/><line x1="22.8" y1="33.2" x2="25.2" y2="38.8" stroke="#3aa55c" stroke-width="10" stroke-linecap="butt"/><line x1="25.2" y1="38.8" x2="27.6" y2="44.4" stroke="#3d7fd6" stroke-width="10" stroke-linecap="butt"/><line x1="27.6" y1="44.4" x2="30.0" y2="50.0" stroke="#f29bc0" stroke-width="10" stroke-linecap="butt"/><circle cx="30.0" cy="50.0" r="5" fill="#f6d2b0"/>
-              <path d="M-9 15 L0 31 L9 15" stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round"/>
-              <path d="M2 30 Q8 26 12 30 Q8 34 2 30Z" fill="#e0405a"/><path d="M4 31 L2 44 M6 31 L9 43" stroke="#e0405a" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="0" cy="0" r="24" fill="#f6d2b0"/>
-              <path d="M-25 2 Q-25 -27 0 -26 Q25 -27 25 2 Q20 -10 6 -14 L0 -8 L-6 -14 Q-20 -10 -25 2Z" fill="#2b1d14"/>
-              <path d="M-14 3 Q-9 7 -4 3" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M4 3 Q9 7 14 3" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-              <ellipse cx="0" cy="14" rx="5" ry="5.5" fill="#b33"/><ellipse cx="0" cy="16.5" rx="3" ry="2" fill="#f08a9a"/>
-              <circle cx="-16" cy="11" r="4" fill="#f3a3b5" opacity=".75"/><circle cx="16" cy="11" r="4" fill="#f3a3b5" opacity=".75"/>
+              <path d="M-26 4 Q-27 -27 0 -27 Q27 -27 26 4 L28 46 Q22 50 18 46 L16 10 Q12 -6 0 -8 Q-12 -6 -16 10 L-18 46 Q-22 50 -28 46Z" fill="url(#hairG)"/>
+              <line x1="-18" y1="22" x2="-27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="-27.5" cy="51" r="4.5" fill="#e9e4ee"/>
+              <line x1="18" y1="22" x2="27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="27.5" cy="51" r="4.5" fill="#e9e4ee"/>
+              <path d="M-9 15 L0 31 L9 15" stroke="#f4f0ea" stroke-width="4" fill="none" stroke-linejoin="round"/>
+              <path d="M2 30 Q8 26 12 30 Q8 34 2 30Z" fill="#8c1028"/><path d="M4 31 L2 46 M6 31 L10 45" stroke="#8c1028" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="0" cy="2" rx="17" ry="20" fill="#ece6f0"/>
+              <path d="M-17 -2 Q-12 -20 0 -19 Q12 -20 17 -2 Q14 -12 9 -12 Q4 -8 0 -12 Q-4 -8 -9 -12 Q-14 -12 -17 -2Z" fill="#151018"/>
+              <ellipse cx="-7" cy="4" rx="5.5" ry="4" fill="#bfb2cc" opacity=".7"/><ellipse cx="7" cy="4" rx="5.5" ry="4" fill="#bfb2cc" opacity=".7"/>
+              <path d="M-11 4 Q-7 6.5 -3 4" stroke="#1a1420" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M3 4 Q7 6.5 11 4" stroke="#1a1420" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <path d="M-10 5 L-11 7.5 M-7 6 L-7.5 8.5 M7 6 L7.5 8.5 M10 5 L11 7.5" stroke="#1a1420" stroke-width="1"/>
+              <ellipse cx="0" cy="14" rx="3.6" ry="4.6" fill="#5a0a1a"/>
             </g>
           </g>
         </svg>
