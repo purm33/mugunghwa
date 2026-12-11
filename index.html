@@ -723,7 +723,7 @@ function studentInit(){
 async function tryJoin(){
   const c=$('sCode').value, n=+$('sNum').value, msg=$('sJoinMsg');
   if(c.length!==4){ msg.textContent='방 번호 4자리를 써요.'; $('sCode').focus(); return; }
-  if(!NUMS.includes(n)){ msg.textContent='우리 반 번호(1~12, 51~63)를 써요.'; $('sNum').focus(); return; }
+  if(!n){ msg.textContent='내 번호를 써요.'; $('sNum').focus(); return; }
   $('sGo').disabled=true; msg.textContent='들어가는 중…';
   try{
     const s=await db.ref(ROOT+c).once('value'); const R=s.val();
