@@ -136,6 +136,9 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 #fb.good{background:rgba(255,255,255,.0);color:var(--green);font-size:60px;text-shadow:0 3px 0 #fff}
 #fb.done{background:rgba(255,213,74,.95);color:var(--ink);pointer-events:auto}
 #fb small{display:block;font-size:22px}
+#fb.ice{background:rgba(120,190,240,.95);color:#08324f}
+#dark{position:fixed;inset:0;z-index:20;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 0 70px,rgba(0,0,0,.97) 120px)}
+#dark span{position:absolute;left:50%;top:16px;transform:translateX(-50%);color:#ccc;font-family:'Jua';font-size:22px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -186,7 +189,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 
   <div id="tPlay" class="hide">
     <div id="tHead">
-      <div class="room">방 <b id="tCode2"></b></div>
+      <div class="room">방 <b id="tCode2"></b><div id="tLeft" style="font-size:30px;color:var(--green)">⏱ 5:00</div></div>
       <div class="chant" id="tChant"></div>
       <div class="btns">
         <button class="ghost" id="tSound">🔊</button>
@@ -231,7 +234,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
         <div id="toks"></div>
         <div id="bigMsg"></div>
       </div>
-      <div id="rankBox"><h3>🏁 도착 순위</h3><div id="rankList"></div><h3 style="margin-top:18px">🏃 앞선 친구</h3><div id="leadList"></div></div>
+      <div id="rankBox"><h3>🏁 도착 순위 <span id="finCnt" style="font-size:17px;color:#9a8a76"></span></h3><div id="rankList"></div><h3 style="margin-top:18px">🏃 앞선 친구</h3><div id="leadList"></div></div>
     </div>
   </div>
 
@@ -249,8 +252,9 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
     <svg width="70" height="70"><use href="#fl"/></svg>
     <h1>무궁화 꽃이 피었습니다</h1>
     <div><input id="sCode" inputmode="numeric" maxlength="4" placeholder="방 번호" autocomplete="off"></div>
-    <p class="hint" id="sJoinMsg">선생님 화면의 방 번호 4자리를 넣어요.</p>
-    <div class="grid" id="sGrid"></div>
+    <div style="margin-top:14px"><input id="sNum" inputmode="numeric" maxlength="2" placeholder="내 번호" autocomplete="off" style="font-family:'Jua';font-size:44px;width:240px;text-align:center;border:3px solid #d8c8b0;border-radius:16px;padding:8px"></div>
+    <div style="margin-top:16px"><button id="sGo" style="font-size:28px;padding:12px 48px">들어가기</button></div>
+    <p class="hint" id="sJoinMsg">방 번호 4자리와 내 번호를 써요.</p>
   </div>
   <div id="sWait" class="hide">
     <div class="me" id="sMe1"></div>
@@ -261,7 +265,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
     <div class="sTop">
       <div class="me" id="sMe2" style="font-size:22px;padding:4px 16px"></div>
       <div class="track"><div class="fill" id="sFill"></div><div class="runner" id="sRunner">🏃</div><div class="goal">🌺</div></div>
-      <div class="cnt" id="sCnt"></div>
+      <div class="cnt" id="sCnt"></div><div class="cnt" id="sLeft" style="color:var(--green)"></div>
     </div>
     <div id="signal"></div>
     <div class="card">
@@ -271,6 +275,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
       <div id="fb" class="hide"></div>
     </div>
   </div>
+  <div id="dark" class="hide"><span>🌙 깜깜해졌어요… 손전등으로 찾아봐요!</span></div>
   <div id="sEnd" class="hide">
     <div class="me" id="sMe3"></div>
     <h2 id="sEndTitle">게임 끝!</h2>
@@ -297,7 +302,12 @@ const AWAY_MIN = 3000, AWAY_MAX = 8000;  // 술래가 뒤돌아 있는 시간(ms
 const LOOK_MIN = 2500, LOOK_MAX = 4000;  // 술래가 돌아보는 시간(ms)
 const GRACE = 250;                       // 돌아본 직후 이만큼(ms)은 봐줌 (반응 시간·인터넷 지연)
 const WRONG_LOCK = 1400;                 // 틀리면 잠깐 못 누름(ms)
-const CAUGHT_LOCK = 1400;                // 걸리면 잠깐 못 누름(ms)
+const CAUGHT_LOCK = 1400;
+const GAME_MS = 5*60*1000;               // 게임 시간 5분 (일시정지 동안은 안 줄어듦)
+const WINNERS = 5;
+/* 걸렸을 때 나오는 랜덤 벌칙 [종류, 비율] — 비율 숫자를 바꾸면 자주/드물게 나와요 */
+const PENALTIES = [['back1',30],['back2',15],['start',8],['swap',17],['dark',17],['ice',13]];
+const DARK_MS = 7000, ICE_MS = 4000;                       // 이만큼 도착하면 게임 끝 (1등에서 멈추지 않음)                // 걸리면 잠깐 못 누름(ms)
 const NUMS = [1,2,3,4,5,6,7,8,9,10,11,12,51,52,53,54,55,56,57,58,59,60,61,62,63];
 
 /* 22개정 5-2 사회(우리 역사) 단원별 객관식 — [문제, [보기 4개], 정답 번호(0부터)] */
@@ -508,6 +518,7 @@ const TS = () => firebase.database.ServerValue.TIMESTAMP;
 const rnd = (a,b) => a + Math.random()*(b-a);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function phase(c,t){ if(!c||t<c.a) return 'ready'; if(t<c.l) return 'away'; return 'look'; }
+function leftTxt(R){ const ms=R.state==='pause'?(R.remain||0):Math.max(0,(R.endAt||0)-sNow()); const sec=Math.ceil(Math.min(ms,GAME_MS)/1000); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
 function sylLit(c,t){ // 지금까지 불린 글자 수
   if(t<c.a) return 0; if(t>=c.l) return 10;
   const w=arr(c.w), tot=w.reduce((x,y)=>x+y,0), dur=c.l-c.a; let acc=0;
@@ -609,17 +620,18 @@ async function startGame(){
   $('tStartMsg').textContent='';
   beep(660,.05,'sine',.02); // 소리 켜기 (브라우저 허용용)
   T.sched=-1; T.ending=false;
-  await T.ref.update({state:'play', finN:0, cycle:newCycle(sNow()+3500,0)});
+  await T.ref.update({state:'play', finN:0, endAt:Math.round(sNow()+3500+GAME_MS), remain:null, cycle:newCycle(sNow()+3500,0)});
 }
 function togglePause(){
-  if(T.R.state==='pause'){ T.sched=-1; T.ref.update({state:'play', cycle:newCycle(sNow()+2500,(T.R.cycle?T.R.cycle.n:0)+1)}); }
-  else T.ref.update({state:'pause'});
+  if(T.R.state==='pause'){ T.sched=-1; const rm=T.R.remain||GAME_MS;
+    T.ref.update({state:'play', endAt:Math.round(sNow()+2500+rm), remain:null, cycle:newCycle(sNow()+2500,(T.R.cycle?T.R.cycle.n:0)+1)}); }
+  else T.ref.update({state:'pause', remain:Math.max(0,(T.R.endAt||0)-sNow())});
 }
 async function resetGame(){
   const ps=T.R.players||{}; const up={state:'lobby',finN:0,cycle:null};
   for(const n in ps){
     if(!ps[n].on) up['players/'+n]=null;   // 지금 접속 안 한 학생은 명단에서 뺌
-    else Object.assign(up,{['players/'+n+'/pos']:0,['players/'+n+'/ok']:0,['players/'+n+'/cc']:0,['players/'+n+'/fin']:null,['players/'+n+'/ct']:null});
+    else Object.assign(up,{['players/'+n+'/pos']:0,['players/'+n+'/ok']:0,['players/'+n+'/cc']:0,['players/'+n+'/fin']:null,['players/'+n+'/ct']:null,['players/'+n+'/pn']:null,['players/'+n+'/sw']:null});
   }
   await T.ref.update(up);
 }
@@ -627,10 +639,13 @@ function teacherTick(){
   const R=T.R; if(!R) return;
   const st=R.state, c=R.cycle, t=sNow();
   if(st==='play' && c){
+    if(!T.ending && R.endAt && t>=R.endAt){ T.ending=true; T.ref.update({state:'end'}); }
     if(t > c.e-900 && T.sched!==c.n){ T.sched=c.n; T.ref.child('cycle').set(newCycle(c.e,c.n+1)); }
     // 모두 도착하면 자동으로 끝
+    // 5명(WINNERS)이 도착하면 끝 — 참가자가 5명보다 적으면 모두 도착했을 때 끝
     const ps=Object.values(R.players||{}).filter(p=>p.on||p.fin);
-    if(!T.ending && ps.length && ps.every(p=>p.fin)){ T.ending=true; setTimeout(()=>T.ref.update({state:'end'}),2500); }
+    const finN=ps.filter(p=>p.fin).length, need=Math.min(WINNERS,ps.length);
+    if(!T.ending && ps.length && finN>=need){ T.ending=true; setTimeout(()=>T.ref.update({state:'end'}),1500); }
   }
   if((st!=='play'&&st!=='pause')||!c) return;
   const ph = st==='pause' ? 'pause' : phase(c,t);
@@ -646,13 +661,14 @@ function teacherTick(){
     if(ph==='look'){ beep(880,.12,'square',.12); setTimeout(()=>beep(1175,.25,'square',.12),120); }
     T.lastPh=ph;
   }
+  $('tLeft').textContent='⏱ '+leftTxt(R);
   $('tagger').setAttribute('class', ph==='look'?'front':'back');
   $('field').classList.toggle('looking', ph==='look');
   // 가운데 큰 글씨
   let msg='';
   if(ph==='look'){
-    const hit=Object.entries(R.players||{}).filter(([n,p])=>p.ct && p.ct>=c.l).map(([n])=>n+'번');
-    msg = hit.length ? `걸렸다!<small>${hit.join(' · ')}</small>` : '👀';
+    const hit=Object.entries(R.players||{}).filter(([n,p])=>p.ct && p.ct>=c.l).map(([n,p])=>n+'번 '+(p.pn||''));
+    msg = hit.length ? `걸렸다!<small>${hit.slice(0,4).map(esc).join('<br>')}</small>` : '👀';
   } else if(ph==='ready') msg='';
   $('bigMsg').innerHTML=msg;
   $('bigMsg').style.color = ph==='look' ? '#fff' : '';
@@ -674,11 +690,12 @@ function renderField(light){
     el.style.left=x+'%'; el.style.top=y+'%';
     const hit = p.ct && t-p.ct<1800;
     el.className='tok'+(p.on||p.fin?'':' off')+(hit?' hit':'')+(p.fin?' fin':'');
-    const html=`${n}${p.fin?`<span class="medal">${p.fin}등</span>`:''}${hit?'<span class="bub">한 칸 뒤로!</span>':''}`;
+    const html=`${n}${p.fin?`<span class="medal">${p.fin}등</span>`:''}${hit?`<span class="bub">${esc(p.pn||'한 칸 뒤로!')}</span>`:''}`;
     if(el._h!==html){ el.innerHTML=html; el._h=html; }
   });
   if(light) return;
   const sd=standings(ps);
+  $('finCnt').textContent = sd.filter(p=>p.fin).length+' / '+Math.min(WINNERS,sd.filter(p=>p.on||p.fin).length||WINNERS)+'명';
   $('rankList').innerHTML = sd.filter(p=>p.fin).map(p=>`<div class="rk"><span class="n">${p.fin}</span>${p.n}번</div>`).join('') || '<div class="hint">아직 없어요</div>';
   $('leadList').innerHTML = sd.filter(p=>!p.fin).slice(0,6).map(p=>`<div class="rk"><span class="n g">🏃</span>${p.n}번<span class="p">${p.pos||0}/${goal}칸</span></div>`).join('');
 }
@@ -694,32 +711,29 @@ function renderEnd(){
 const S = {code:null, num:null, ref:null, R:null, me:null, pool:[], pi:0, q:null, busy:false, poolKey:'', gridRef:null};
 function studentInit(){
   $('S').classList.remove('hide');
-  $('sCode').oninput = ()=>{ $('sCode').value=$('sCode').value.replace(/\D/g,''); watchGrid($('sCode').value); };
+  for(const id of ['sCode','sNum']) $(id).oninput=()=>{ $(id).value=$(id).value.replace(/\D/g,''); };
+  $('sCode').onkeydown=e=>{ if(e.key==='Enter') $('sNum').focus(); };
+  $('sNum').onkeydown=e=>{ if(e.key==='Enter') tryJoin(); };
+  $('sGo').onclick=tryJoin;
   let saved=null; try{saved=JSON.parse(sessionStorage.getItem('mgMe'))}catch(e){}
-  if(saved&&saved.c){ $('sCode').value=saved.c; db.ref(ROOT+saved.c+'/created').once('value').then(s=>{ if(s.exists()) join(saved.c,saved.n); else watchGrid(saved.c); }); }
-  else renderGrid(null);
+  if(saved&&saved.c){ $('sCode').value=saved.c; $('sNum').value=saved.n; db.ref(ROOT+saved.c+'/created').once('value').then(s=>{ if(s.exists()) join(saved.c,saved.n); }); }
   setInterval(studentTick,80);
+  addEventListener('pointermove',e=>{ const d=$('dark'); d.style.setProperty('--x',e.clientX+'px'); d.style.setProperty('--y',e.clientY+'px'); });
 }
-function watchGrid(c){
-  if(S.gridRef){ S.gridRef.off(); S.gridRef=null; }
-  if(c.length!==4){ $('sJoinMsg').textContent='선생님 화면의 방 번호 4자리를 넣어요.'; renderGrid(null); return; }
-  db.ref(ROOT+c+'/created').once('value').then(s=>{
-    if(!s.exists()){ $('sJoinMsg').textContent='그런 방이 없어요. 번호를 다시 확인해요.'; renderGrid(null); return; }
-    $('sJoinMsg').textContent='내 번호를 눌러요.';
-    S.gridRef=db.ref(ROOT+c+'/players'); S.gridRef.on('value',x=>renderGrid(x.val()||{}));
-  });
-}
-function renderGrid(ps){
-  if(!ps){ $('sGrid').innerHTML=''; return; }
-  $('sGrid').innerHTML = NUMS.map(n=>`<button class="${ps[n]&&ps[n].on?'taken':''}" data-n="${n}">${n}</button>`).join('');
-  $('sGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    const n=+b.dataset.n;
-    if(b.classList.contains('taken') && !confirm(n+'번은 이미 들어와 있어요. 내 번호가 맞나요?')) return;
-    join($('sCode').value,n);
-  });
+async function tryJoin(){
+  const c=$('sCode').value, n=+$('sNum').value, msg=$('sJoinMsg');
+  if(c.length!==4){ msg.textContent='방 번호 4자리를 써요.'; $('sCode').focus(); return; }
+  if(!NUMS.includes(n)){ msg.textContent='우리 반 번호(1~12, 51~63)를 써요.'; $('sNum').focus(); return; }
+  $('sGo').disabled=true; msg.textContent='들어가는 중…';
+  try{
+    const s=await db.ref(ROOT+c).once('value'); const R=s.val();
+    if(!R||!R.created){ msg.textContent='그런 방이 없어요. 방 번호를 다시 확인해요.'; return; }
+    const p=(R.players||{})[n];
+    if(p&&p.on&&!confirm(n+'번은 이미 들어와 있어요. 내 번호가 맞나요?')){ msg.textContent='번호를 다시 확인해요.'; return; }
+    await join(c,n);
+  } finally { $('sGo').disabled=false; }
 }
 async function join(c,n){
-  if(S.gridRef){ S.gridRef.off(); S.gridRef=null; }
   S.code=c; S.num=n; try{sessionStorage.setItem('mgMe',JSON.stringify({c,n}))}catch(e){}
   S.ref=db.ref(ROOT+c);
   const meRef=S.ref.child('players/'+n);
@@ -761,11 +775,13 @@ function studentRender(){
   const goal=R.goal||10, pos=Math.min(S.me.pos||0,goal), pct=pos/goal*100;
   $('sFill').style.width=pct+'%'; $('sRunner').style.left=Math.max(3,Math.min(92,pct))+'%';
   $('sCnt').textContent=`${pos} / ${goal}칸`;
-  if(S.me.fin){ showFb('done',`🌺 도착! ${S.me.fin}등<small>친구들이 들어올 때까지 TV를 봐요</small>`); }
+  if(S.me.sw && S.me.sw.t!==S.lastSw){ const fresh=S.lastSw!==undefined; S.lastSw=S.me.sw.t; if(fresh && sNow()-S.me.sw.t<5000 && !S.busy){ showFb('good',`🔄 ${S.me.sw.by}번과 자리가 바뀌었어요!`); setTimeout(()=>{ if(!S.busy) hideFb(); },1800); } }
+  if(S.me.fin){ showFb('done',`🌺 도착! ${S.me.fin}등<small>${WINNERS}등까지 들어오거나 5분이 지나면 끝나요. TV를 봐요!</small>`); }
 }
 function studentTick(){
   if(!S.R || !$('sEnd').classList.contains('hide') || $('sGame').classList.contains('hide')) return;
   const R=S.R, c=R.cycle, t=sNow(), sg=$('signal');
+  $('sLeft').textContent='⏱ '+leftTxt(R);
   if(!c){ sg.className='ready'; sg.innerHTML='준비…'; return; }
   const ph = R.state==='pause' ? 'pause' : phase(c,t);
   if(ph==='pause'){ sg.className='pause'; sg.innerHTML='⏸ 잠깐 멈춤'; return; }
@@ -777,24 +793,48 @@ function studentTick(){
 }
 function showFb(cls,html){ const f=$('fb'); f.className=cls; f.innerHTML=html; }
 function hideFb(){ $('fb').className='hide'; }
+function pickPenalty(){ let tot=PENALTIES.reduce((a,b)=>a+b[1],0), r=Math.random()*tot; for(const [k,w] of PENALTIES){ if((r-=w)<0) return k; } return 'back1'; }
+function caught(){
+  S.busy=true;
+  const R=S.R, ps=R.players||{}, me=S.num, pos=S.me.pos||0, cc=(S.me.cc||0)+1;
+  let k=pickPenalty(), up={}, lock=CAUGHT_LOCK, html='';
+  const P='players/'+me+'/';
+  if(k==='swap'){ // 나보다 뒤에 있는 친구와 자리 바꾸기
+    const behind=Object.entries(ps).filter(([n,p])=>+n!==me && !p.fin && (p.on) && (p.pos||0)<pos);
+    if(!behind.length) k='back1';
+    else { const [on,op]=behind[Math.floor(Math.random()*behind.length)];
+      up[P+'pos']=op.pos||0; up['players/'+on+'/pos']=pos; up['players/'+on+'/sw']={by:me,t:TS()};
+      up[P+'pn']='🔄 '+on+'번과 자리 바꿈'; html=`🔄 자리 바꾸기!<small>${on}번 친구와 자리가 바뀌었어요</small>`; }
+  }
+  if(k==='back1'){ up[P+'pos']=Math.max(0,pos-1); up[P+'pn']='한 칸 뒤로!'; html='걸렸다! 😱<small>한 칸 뒤로</small>'; }
+  if(k==='back2'){ up[P+'pos']=Math.max(0,pos-2); up[P+'pn']='두 칸 뒤로!!'; html='걸렸다! 😱😱<small>두 칸 뒤로</small>'; }
+  if(k==='start'){ up[P+'pos']=0; up[P+'pn']='처음으로!!!'; html='💥 처음으로!<small>출발선으로 돌아가요</small>'; }
+  if(k==='dark'){ up[P+'pos']=Math.max(0,pos-1); up[P+'pn']='🌙 깜깜!'; html='🌙 깜깜해진다…<small>한 칸 뒤로 + 화면이 어두워져요</small>'; setTimeout(()=>goDark(DARK_MS),CAUGHT_LOCK); }
+  if(k==='ice'){ up[P+'pos']=Math.max(0,pos-1); up[P+'pn']='🧊 얼음!'; html=`🧊 얼음!<small>한 칸 뒤로 + ${ICE_MS/1000}초 동안 꽁꽁</small>`; lock=ICE_MS; }
+  up[P+'cc']=cc; up[P+'ct']=TS();
+  S.ref.update(up);
+  showFb('caught'+(k==='ice'?' ice':''),html);
+  setTimeout(()=>{S.busy=false; hideFb();},lock);
+}
+function goDark(ms){
+  const d=$('dark'); d.classList.remove('hide');
+  clearTimeout(goDark.t); goDark.t=setTimeout(()=>d.classList.add('hide'),ms);
+}
 function answer(i,btn){
   const R=S.R; if(S.busy||!R||R.state!=='play'||S.me.fin) return;
   const c=R.cycle, t=sNow(), ph=phase(c,t), meRef=S.ref.child('players/'+S.num);
   if(ph==='ready') return;
-  if(ph==='look' && t>=c.l+GRACE){
-    S.busy=true;
-    meRef.update({pos:Math.max(0,(S.me.pos||0)-1), cc:(S.me.cc||0)+1, ct:TS()});
-    showFb('caught','걸렸다! 😱<small>한 칸 뒤로</small>');
-    setTimeout(()=>{S.busy=false; hideFb();},CAUGHT_LOCK);
-    return;
-  }
+  if(ph==='look' && t>=c.l+GRACE){ caught(); return; }
   const goal=R.goal||10;
   if(i===S.q.ans){
     S.busy=true; btn.classList.add('right');
     const pos=(S.me.pos||0)+1;
     meRef.update({pos:Math.min(pos,goal), ok:(S.me.ok||0)+1});
     if(pos>=goal){
-      S.ref.child('finN').transaction(x=>(x||0)+1).then(r=>{ if(r.committed) meRef.update({fin:r.snapshot.val(), ft:TS()}); });
+      S.ref.child('finN').transaction(x=> (x||0)>=WINNERS ? undefined : (x||0)+1).then(r=>{
+        if(r.committed) meRef.update({fin:r.snapshot.val(), ft:TS()});
+        else { meRef.update({pos:goal-1}); S.busy=false; nextQ(); }   // 이미 5명 도착 → 한 칸 앞에서 멈춤
+      });
       return;
     }
     showFb('good','한 칸 앞으로! 👣');
