@@ -90,6 +90,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 #tagger.front .back{display:none}
 
 /* ---------- 교사: 결과 ---------- */
+.clipBox{margin-top:16px;padding:12px 14px;border:2px dashed #e3d6c6;border-radius:14px;font-size:17px}
 /* 출처 */
 .credit{font-size:13px;color:#9a8a76;margin-top:10px;line-height:1.4}
 #tEnd{min-height:100vh;padding:40px 6vw;text-align:center}
@@ -188,6 +189,12 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
       <button class="ghost hide" id="bgmBtn" style="width:100%;margin-top:10px;font-size:18px">🎵 배경음악 켜기</button>
       <div class="credit">🎵 배경음악: Macabre Choir (inspired by Squid Game) — luis_humanoide, Pixabay</div>
       <div class="hint" id="tStartMsg"></div>
+      <div class="clipBox">
+        <b>🎙 술래 목소리 파일 (선택)</b>
+        <div class="hint" style="font-size:15px">이 컴퓨터에 있는 mp3를 고르면 AI 목소리 대신 그 소리로 외쳐요. 파일은 인터넷에 올라가지 않고 이 컴퓨터에만 저장돼요.</div>
+        <div class="row" style="margin-top:6px"><input type="file" id="clipFile" accept="audio/*" style="font-size:15px"><button class="ghost hide" id="clipDel" style="font-size:15px;padding:6px 12px">지우기</button></div>
+        <div class="hint" id="clipMsg" style="font-size:15px"></div>
+      </div>
     </div>
   </div>
 
@@ -316,6 +323,10 @@ const WINNERS = 5;
 /* 걸렸을 때 나오는 랜덤 벌칙 [종류, 비율] — 비율 숫자를 바꾸면 자주/드물게 나와요 */
 const PENALTIES = [['back1',30],['back2',15],['start',8],['swap',17],['dark',17],['ice',13]];
 const DARK_MS = 7000, ICE_MS = 4000;
+/* 내 컴퓨터의 술래 목소리 파일 — 파일 속 '무궁화 꽃이 피었습니다' 한 번이 시작·끝나는 초 */
+const CLIP_START = 0.3, CLIP_END = 5.75;
+const CLIP_RATES = [0.8, 1, 1, 1.2, 1.45];   // 매번 이 중 하나의 빠르기로 틀어서 박자가 바뀜
+const CLIP_W = [1.3,1.3,1.3,1,1,0.8,0.8,0.8,0.8,1.2];   // 글자별 길이(화면 글자 켜기용)
 const VOICE_RATE = 1.3, VOICE_PITCH = 1.1;   // 술래 목소리 빠르기·높낮이
 const BGM_VOL = 0.5;   // 배경음악 크기 — 대기실(친구들 들어오는 중)과 시작 카운트다운 동안만 나옴                       // 이만큼 도착하면 게임 끝 (1등에서 멈추지 않음)                // 걸리면 잠깐 못 누름(ms)
 const NUMS = [1,2,3,4,5,6,7,8,9,10,11,12,51,52,53,54,55,56,57,58,59,60,61,62,63];
@@ -527,10 +538,11 @@ const sNow = () => Date.now() + offset;
 const TS = () => firebase.database.ServerValue.TIMESTAMP;
 const rnd = (a,b) => a + Math.random()*(b-a);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function phase(c,t){ if(!c||t<c.a) return 'ready'; if(t<c.l) return 'away'; return 'look'; }
+function lookStart(c,t){ return (t<c.a && c.pl) ? c.pl : c.l; }
+function phase(c,t){ if(!c) return 'ready'; if(t<c.a) return (c.pl && t>=c.pl) ? 'look' : 'ready'; if(t<c.l) return 'away'; return 'look'; }
 function leftTxt(R){ const ms=R.state==='pause'?(R.remain||0):Math.max(0,(R.endAt||0)-sNow()); const sec=Math.ceil(Math.min(ms,GAME_MS)/1000); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
 function sylLit(c,t){ // 지금까지 불린 글자 수
-  if(t<c.a) return 0; if(t>=c.l) return 10;
+  if(t<c.a) return (c.pl && t>=c.pl) ? 10 : 0; if(t>=c.l) return 10;
   const w=arr(c.w), tot=w.reduce((x,y)=>x+y,0), dur=c.l-c.a; let acc=0;
   for(let i=0;i<10;i++){acc+=w[i]; if(t < c.a+dur*acc/tot) return i+1;} return 10;
 }
@@ -589,6 +601,7 @@ async function teacherInit(){
     $('cfgWarn').innerHTML='방을 만들지 못했어요.<br>파이어베이스 Realtime Database 규칙에서 <b>rooms</b> 읽기·쓰기를 허용해 주세요.<br><small>('+esc(e.message||e)+')</small>';
     $('cfgWarn').classList.remove('hide');
   }
+  clipInit();
   setInterval(teacherTick,80);
 }
 async function openRoom(code){
@@ -617,14 +630,17 @@ function teacherRender(){
     show('tEnd'); renderEnd();
   }
 }
-function newCycle(a,n){
+function newCycle(a,n,pl){
+  if(T.clip){ const rate=CLIP_RATES[Math.floor(Math.random()*CLIP_RATES.length)];
+    const away=(CLIP_END-CLIP_START)/rate*1000, look=rnd(LOOK_MIN,LOOK_MAX);
+    return {a:Math.round(a), l:Math.round(a+away), e:Math.round(a+away+look), w:CLIP_W, n, rate, pl:pl||null}; }
   const away=rnd(AWAY_MIN,AWAY_MAX), look=rnd(LOOK_MIN,LOOK_MAX);
   const mode=Math.random(); let w;
   if(mode<.35) w=SYL.map(()=>1);                                   // 고르게
   else if(mode<.65) w=SYL.map((_,i)=>i<5?1.7:0.5);                // 천천히 하다가 막판에 빨리!
   else if(mode<.8) w=SYL.map((_,i)=>i===9?3:0.8);                 // "...니~~~~ 다!"
   else w=SYL.map(()=>0.6+Math.random()*1.2);                      // 들쭉날쭉
-  return {a:Math.round(a), l:Math.round(a+away), e:Math.round(a+away+look), w, n};
+  return {a:Math.round(a), l:Math.round(a+away), e:Math.round(a+away+look), w, n, pl:pl||null};
 }
 async function startGame(){
   const units=arr(T.R.units);
@@ -632,7 +648,7 @@ async function startGame(){
   $('tStartMsg').textContent='';
   beep(660,.05,'sine',.02); // 소리 켜기 (브라우저 허용용)
   if(window.speechSynthesis){ pickVoice(); const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
-  if(!KO_VOICE) $('tStartMsg').textContent='이 컴퓨터에 한국어 음성이 없어서 술래 목소리 대신 삑 소리가 나요.';
+  if(!KO_VOICE && !T.clip) $('tStartMsg').textContent='이 컴퓨터에 한국어 음성이 없어서 술래 목소리 대신 삑 소리가 나요.';
   T.sched=-1; T.ending=false;
   await T.ref.update({state:'play', finN:0, endAt:Math.round(sNow()+600+GAME_MS), remain:null, cycle:newCycle(sNow()+600,0)});
 }
@@ -662,6 +678,21 @@ function say(txt,opt={}){
   u.rate=opt.rate||VOICE_RATE; u.pitch=opt.pitch||VOICE_PITCH; u.volume=1;
   speechSynthesis.speak(u); return true;
 }
+/* 술래 목소리 파일: IndexedDB에 저장 (이 컴퓨터에만) */
+function idb(){ return new Promise((ok,no)=>{ const r=indexedDB.open('mugunghwa',1); r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+async function idbSet(k,v){ const d=await idb(); return new Promise(ok=>{ const t=d.transaction('f','readwrite'); v===null?t.objectStore('f').delete(k):t.objectStore('f').put(v,k); t.oncomplete=ok; }); }
+async function idbGet(k){ const d=await idb(); return new Promise(ok=>{ const q=d.transaction('f').objectStore('f').get(k); q.onsuccess=()=>ok(q.result); q.onerror=()=>ok(null); }); }
+function setClip(blob,name){
+  if(T.clip){ T.clip.pause(); URL.revokeObjectURL(T.clip.src); T.clip=null; }
+  if(blob){ T.clip=new Audio(URL.createObjectURL(blob)); T.clip.preload='auto'; T.clip.preservesPitch=false; }
+  $('clipMsg').textContent = blob ? '✅ '+(name||'목소리 파일')+' — 이 소리로 외쳐요' : 'AI 목소리로 외쳐요';
+  $('clipDel').classList.toggle('hide',!blob);
+}
+async function clipInit(){
+  $('clipFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; await idbSet('clip',f); await idbSet('clipName',f.name); setClip(f,f.name); };
+  $('clipDel').onclick=async()=>{ await idbSet('clip',null); await idbSet('clipName',null); $('clipFile').value=''; setClip(null); };
+  try{ const b=await idbGet('clip'); setClip(b||null, await idbGet('clipName')); }catch(e){ setClip(null); }
+}
 function bgmCtl(on){ const a=$('bgm'); if(!a) return;
   if(on && T.sound){ a.volume=BGM_VOL; if(a.paused && !bgmCtl.trying){ bgmCtl.trying=true;
       a.play().then(()=>{ $('bgmBtn').classList.add('hide'); }).catch(()=>{ $('bgmBtn').classList.remove('hide'); }).finally(()=>bgmCtl.trying=false); } }
@@ -672,13 +703,14 @@ function teacherTick(){
   bgmCtl(st==='lobby' || (st==='play' && c && c.n===0 && t<c.a));   // 게임이 시작되면 꺼짐
   if(st==='play' && c){
     if(!T.ending && R.endAt && t>=R.endAt){ T.ending=true; T.ref.update({state:'end'}); }
-    if(t > c.e-900 && T.sched!==c.n){ T.sched=c.n; T.ref.child('cycle').set(newCycle(c.e,c.n+1)); }
+    if(t > c.e-900 && T.sched!==c.n){ T.sched=c.n; T.ref.child('cycle').set(newCycle(c.e,c.n+1,c.l)); }
     // 모두 도착하면 자동으로 끝
     // 5명(WINNERS)이 도착하면 끝 — 참가자가 5명보다 적으면 모두 도착했을 때 끝
     const ps=Object.values(R.players||{}).filter(p=>p.on||p.fin);
     const finN=ps.filter(p=>p.fin).length, need=Math.min(WINNERS,ps.length);
     if(!T.ending && ps.length && finN>=need){ T.ending=true; setTimeout(()=>T.ref.update({state:'end'}),1500); }
   }
+  if(((st!=='play'&&st!=='pause')||!c||st==='pause') && T.clip && !T.clip.paused) T.clip.pause();
   if((st!=='play'&&st!=='pause')||!c) return;
   const ph = st==='pause' ? 'pause' : phase(c,t);
   // 구호
@@ -687,7 +719,11 @@ function teacherTick(){
   else if(ph==='ready'){ ch.className='chant'; ch.innerHTML=''; }
   else { const lit=sylLit(c,t); ch.className='chant'+(ph==='look'?' look':'');
     ch.innerHTML=SYL.map((x,i)=>`<span class="${i<lit?'on':''}">${x}</span>`).join('');
-    if(ph==='away' && lit!==T.lastLit && lit>0){
+    if(ph==='away' && T.clip && c.rate && T.clipN!==c.n && T.sound){
+      T.clipN=c.n; try{ T.clip.currentTime=CLIP_START+Math.max(0,(t-c.a)/1000*c.rate); T.clip.playbackRate=c.rate; T.clip.play().catch(()=>{}); }catch(e){}
+    }
+    if((ph!=='away'||!T.sound) && T.clip && !T.clip.paused) T.clip.pause();
+    if(ph==='away' && lit!==T.lastLit && lit>0 && !(T.clip && c.rate)){
       const last = lit===10;
       if(!say(SYL[lit-1], last?{pitch:1.35,rate:1.1}:{})) beep(520+lit*28,.07,'triangle',.08);
     }
@@ -702,7 +738,7 @@ function teacherTick(){
   // 가운데 큰 글씨
   let msg='';
   if(ph==='look'){
-    const hit=Object.entries(R.players||{}).filter(([n,p])=>p.ct && p.ct>=c.l).map(([n,p])=>n+'번 '+(p.pn||''));
+    const hit=Object.entries(R.players||{}).filter(([n,p])=>p.ct && p.ct>=lookStart(c,t)).map(([n,p])=>n+'번 '+(p.pn||''));
     msg = hit.length ? `걸렸다!<small>${hit.slice(0,4).map(esc).join('<br>')}</small>` : '👀';
   } else if(ph==='ready') msg='';
   $('bigMsg').innerHTML=msg;
@@ -859,7 +895,7 @@ function answer(i,btn){
   const R=S.R; if(S.busy||!R||R.state!=='play'||S.me.fin) return;
   const c=R.cycle, t=sNow(), ph=phase(c,t), meRef=S.ref.child('players/'+S.num);
   if(ph==='ready') return;
-  if(ph==='look' && t>=c.l+GRACE){ caught(); return; }
+  if(ph==='look' && t>=lookStart(c,t)+GRACE){ caught(); return; }
   const goal=R.goal||10;
   if(i===S.q.ans){
     S.busy=true; btn.classList.add('right');
