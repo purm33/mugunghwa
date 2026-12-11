@@ -185,6 +185,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
       <div class="row"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tSignal" checked style="width:20px;height:20px">학생 화면에 술래 신호 보여 주기</label></div>
       <div class="hint" style="font-size:15px">끄면 학생 화면엔 신호가 안 나와서 TV를 보고 눈치껏 풀어야 해요.</div>
       <button id="tStart">시작하기</button>
+      <button class="ghost hide" id="bgmBtn" style="width:100%;margin-top:10px;font-size:18px">🎵 배경음악 켜기</button>
       <div class="credit">🎵 배경음악: Macabre Choir (inspired by Squid Game) — luis_humanoide, Pixabay</div>
       <div class="hint" id="tStartMsg"></div>
     </div>
@@ -237,7 +238,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
         <div id="toks"></div>
         <div id="bigMsg"></div>
       </div>
-      <div id="rankBox"><div class="credit" style="margin:0 0 10px">🎵 배경음악: Macabre Choir (inspired by Squid Game) — luis_humanoide, Pixabay</div><h3>🏁 도착 순위 <span id="finCnt" style="font-size:17px;color:#9a8a76"></span></h3><div id="rankList"></div><h3 style="margin-top:18px">🏃 앞선 친구</h3><div id="leadList"></div></div>
+      <div id="rankBox"><h3>🏁 도착 순위 <span id="finCnt" style="font-size:17px;color:#9a8a76"></span></h3><div id="rankList"></div><h3 style="margin-top:18px">🏃 앞선 친구</h3><div id="leadList"></div></div>
     </div>
   </div>
 
@@ -314,7 +315,7 @@ const WINNERS = 5;
 /* 걸렸을 때 나오는 랜덤 벌칙 [종류, 비율] — 비율 숫자를 바꾸면 자주/드물게 나와요 */
 const PENALTIES = [['back1',30],['back2',15],['start',8],['swap',17],['dark',17],['ice',13]];
 const DARK_MS = 7000, ICE_MS = 4000;
-const BGM_VOL = 0.5, BGM_LOOK_VOL = 0.12;   // 배경음악 크기 (술래가 볼 때는 작게)                       // 이만큼 도착하면 게임 끝 (1등에서 멈추지 않음)                // 걸리면 잠깐 못 누름(ms)
+const BGM_VOL = 0.5;   // 배경음악 크기 — 대기실(친구들 들어오는 중)과 시작 카운트다운 동안만 나옴                       // 이만큼 도착하면 게임 끝 (1등에서 멈추지 않음)                // 걸리면 잠깐 못 누름(ms)
 const NUMS = [1,2,3,4,5,6,7,8,9,10,11,12,51,52,53,54,55,56,57,58,59,60,61,62,63];
 
 /* 22개정 5-2 사회(우리 역사) 단원별 객관식 — [문제, [보기 4개], 정답 번호(0부터)] */
@@ -572,6 +573,7 @@ async function teacherInit(){
   $('tPause').onclick = togglePause;
   $('tStop').onclick = ()=>{ if(confirm('게임을 끝내고 순위를 볼까요?')) T.ref.update({state:'end'}); };
   $('tAgain').onclick = resetGame;
+  $('bgmBtn').onclick = ()=>{ T.sound=true; $('tSound').textContent='🔊'; bgmCtl(true); };
   $('tSound').onclick = ()=>{ T.sound=!T.sound; $('tSound').textContent=T.sound?'🔊':'🔇'; };
   let code=null; try{code=localStorage.getItem('mgTeacherRoom')}catch(e){}
   if(code){ try{ const s=await withTimeout(db.ref(ROOT+code+'/created').once('value')); if(!s.exists()) code=null; }catch(e){ code=null; } }
@@ -626,7 +628,6 @@ async function startGame(){
   if(!units.length){ $('tStartMsg').textContent='문제 단원을 하나 이상 골라 주세요.'; return; }
   $('tStartMsg').textContent='';
   beep(660,.05,'sine',.02); // 소리 켜기 (브라우저 허용용)
-  try{ const a=$('bgm'); a.currentTime=0; a.volume=0; a.play().then(()=>a.pause()).catch(()=>{}); }catch(e){}
   T.sched=-1; T.ending=false;
   await T.ref.update({state:'play', finN:0, endAt:Math.round(sNow()+3500+GAME_MS), remain:null, cycle:newCycle(sNow()+3500,0)});
 }
@@ -643,12 +644,14 @@ async function resetGame(){
   }
   await T.ref.update(up);
 }
-function bgmCtl(on,vol){ const a=$('bgm'); if(!a) return;
-  if(on && T.sound){ a.volume=vol; if(a.paused) a.play().catch(()=>{}); } else if(!a.paused) a.pause(); }
+function bgmCtl(on){ const a=$('bgm'); if(!a) return;
+  if(on && T.sound){ a.volume=BGM_VOL; if(a.paused && !bgmCtl.trying){ bgmCtl.trying=true;
+      a.play().then(()=>{ $('bgmBtn').classList.add('hide'); }).catch(()=>{ $('bgmBtn').classList.remove('hide'); }).finally(()=>bgmCtl.trying=false); } }
+  else { $('bgmBtn').classList.add('hide'); if(!a.paused){ a.pause(); } } }
 function teacherTick(){
   const R=T.R; if(!R) return;
   const st=R.state, c=R.cycle, t=sNow();
-  bgmCtl(st==='play' && c && t>=c.a, (c&&phase(c,t)==='look')?BGM_LOOK_VOL:BGM_VOL);
+  bgmCtl(st==='lobby' || (st==='play' && c && c.n===0 && t<c.a));   // 게임이 시작되면 꺼짐
   if(st==='play' && c){
     if(!T.ending && R.endAt && t>=R.endAt){ T.ending=true; T.ref.update({state:'end'}); }
     if(t > c.e-900 && T.sched!==c.n){ T.sched=c.n; T.ref.child('cycle').set(newCycle(c.e,c.n+1)); }
