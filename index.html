@@ -729,7 +729,6 @@ function teacherTick(){
     }
     T.lastLit=lit; }
   if(ph!==T.lastPh){
-    if(ph==='look'){ beep(880,.12,'square',.12); setTimeout(()=>beep(1175,.25,'square',.12),120); }
     T.lastPh=ph;
   }
   $('tLeft').textContent='⏱ '+leftTxt(R);
@@ -739,7 +738,7 @@ function teacherTick(){
   let msg='';
   if(ph==='look'){
     const hit=Object.entries(R.players||{}).filter(([n,p])=>p.ct && p.ct>=lookStart(c,t)).map(([n,p])=>n+'번 '+(p.pn||''));
-    msg = hit.length ? `걸렸다!<small>${hit.slice(0,4).map(esc).join('<br>')}</small>` : '👀';
+    msg = hit.length ? `걸렸다!<small>${hit.slice(0,4).map(esc).join('<br>')}</small>` : '';
   } else if(ph==='ready') msg='';
   $('bigMsg').innerHTML=msg;
   $('bigMsg').style.color = ph==='look' ? '#fff' : '';
