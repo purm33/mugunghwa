@@ -629,11 +629,11 @@ async function startGame(){
   $('tStartMsg').textContent='';
   beep(660,.05,'sine',.02); // 소리 켜기 (브라우저 허용용)
   T.sched=-1; T.ending=false;
-  await T.ref.update({state:'play', finN:0, endAt:Math.round(sNow()+3500+GAME_MS), remain:null, cycle:newCycle(sNow()+3500,0)});
+  await T.ref.update({state:'play', finN:0, endAt:Math.round(sNow()+600+GAME_MS), remain:null, cycle:newCycle(sNow()+600,0)});
 }
 function togglePause(){
   if(T.R.state==='pause'){ T.sched=-1; const rm=T.R.remain||GAME_MS;
-    T.ref.update({state:'play', endAt:Math.round(sNow()+2500+rm), remain:null, cycle:newCycle(sNow()+2500,(T.R.cycle?T.R.cycle.n:0)+1)}); }
+    T.ref.update({state:'play', endAt:Math.round(sNow()+600+rm), remain:null, cycle:newCycle(sNow()+600,(T.R.cycle?T.R.cycle.n:0)+1)}); }
   else T.ref.update({state:'pause', remain:Math.max(0,(T.R.endAt||0)-sNow())});
 }
 async function resetGame(){
@@ -666,7 +666,7 @@ function teacherTick(){
   // 구호
   const ch=$('tChant');
   if(ph==='pause'){ ch.className='chant'; ch.innerHTML='<span class="msg">⏸ 잠깐 멈춤</span>'; }
-  else if(ph==='ready'){ const s=Math.ceil((c.a-t)/1000); ch.className='chant'; ch.innerHTML=`<span class="msg">준비… ${s>0?s:''}</span>`; }
+  else if(ph==='ready'){ ch.className='chant'; ch.innerHTML=''; }
   else { const lit=sylLit(c,t); ch.className='chant'+(ph==='look'?' look':'');
     ch.innerHTML=SYL.map((x,i)=>`<span class="${i<lit?'on':''}">${x}</span>`).join('');
     if(ph==='away' && lit!==T.lastLit && lit>0) beep(520+lit*28,.07,'triangle',.08);
@@ -799,7 +799,7 @@ function studentTick(){
   if(!c){ sg.className='ready'; sg.innerHTML='준비…'; return; }
   const ph = R.state==='pause' ? 'pause' : phase(c,t);
   if(ph==='pause'){ sg.className='pause'; sg.innerHTML='⏸ 잠깐 멈춤'; return; }
-  if(ph==='ready'){ sg.className='ready'; sg.innerHTML=`준비… ${Math.max(1,Math.ceil((c.a-t)/1000))}`; return; }
+  if(ph==='ready'){ sg.className='ready'; sg.innerHTML='곧 시작해요!'; return; }
   if(R.signal===false){ sg.className='hidden'; sg.innerHTML='📺 TV를 보고 눈치껏!'; return; }
   const lit=sylLit(c,t), mini=SYL.slice(0,lit).join('');
   if(ph==='away'){ sg.className=''; sg.innerHTML=`술래가 뒤돌아 있어요 — 지금 풀어요!<span class="mini">${mini||'&nbsp;'}</span>`; }
