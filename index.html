@@ -106,6 +106,11 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 [data-tg].front .back{display:none}
 
 /* ---------- 교사: 결과 ---------- */
+.whoPick{display:flex;gap:12px}
+.who{flex:1;background:#fff;color:var(--ink);border:3px solid #e3d6c6;border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:19px}
+.who svg{height:120px;width:100%}
+.who .back{display:none}
+.who.on{border-color:var(--pink2);background:#fdeaf3;color:var(--pink2)}
 .clipBox{margin-top:16px;padding:12px 14px;border:2px dashed #e3d6c6;border-radius:14px;font-size:17px}
 /* 출처 */
 .credit{font-size:13px;color:#9a8a76;margin-top:10px;line-height:1.4}
@@ -199,7 +204,11 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
       <div class="row">도착까지
         <select id="tGoal"><option>6</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select> 칸
       </div>
-      <div class="row">술래 <select id="tWho"><option value="doll">한복 인형</option><option value="saja">저승사자</option></select></div>
+      <h2 style="margin-top:18px">술래 고르기</h2>
+      <div class="whoPick" id="tWhoPick">
+        <button class="who" data-who="doll"><svg viewBox="97 64 106 138"></svg><span>한복 인형</span></button>
+        <button class="who" data-who="saja"><svg viewBox="97 64 106 138"></svg><span>저승사자</span></button>
+      </div>
       <div class="row"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tSignal" checked style="width:20px;height:20px">학생 화면에 술래 신호 보여 주기</label></div>
       <div class="hint" style="font-size:15px">끄면 학생 화면엔 신호가 안 나와서 TV를 보고 눈치껏 풀어야 해요.</div>
       <button id="tStart">시작하기</button>
@@ -658,8 +667,15 @@ async function teacherInit(){
   $('tNewRoom').onclick = async()=>{ if(!confirm('새 방을 만들까요? 학생들은 새 번호로 다시 들어와야 해요.')) return; await openRoom(await newRoom()); };
   $('tStart').onclick = startGame;
   try{ T.who=localStorage.getItem('mgWho')||'doll'; }catch(e){ T.who='doll'; }
-  const applyWho=()=>{ $('tWho').value=T.who; $('tagger').style.display=T.who==='doll'?'':'none'; $('tagger2').style.display=T.who==='saja'?'':'none'; };
-  $('tWho').onchange=()=>{ T.who=$('tWho').value; try{localStorage.setItem('mgWho',T.who)}catch(e){} applyWho(); };
+  // 술래 그림 미리보기
+  document.querySelectorAll('#tWhoPick .who').forEach(b=>{
+    const g=$(b.dataset.who==='doll'?'tagger':'tagger2').cloneNode(true);
+    g.removeAttribute('id'); g.removeAttribute('data-tg'); g.style.display=''; g.setAttribute('class','front');
+    b.querySelector('svg').appendChild(g);
+    b.onclick=()=>{ T.who=b.dataset.who; try{localStorage.setItem('mgWho',T.who)}catch(e){} applyWho(); };
+  });
+  const applyWho=()=>{ document.querySelectorAll('#tWhoPick .who').forEach(b=>b.classList.toggle('on',b.dataset.who===T.who));
+    $('tagger').style.display=T.who==='doll'?'':'none'; $('tagger2').style.display=T.who==='saja'?'':'none'; };
   applyWho();
   $('tPause').onclick = togglePause;
   $('tStop').onclick = ()=>{ if(confirm('게임을 끝내고 순위를 볼까요?')) T.ref.update({state:'end'}); };
