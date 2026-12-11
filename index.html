@@ -68,7 +68,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 .startLine{position:absolute;left:2%;right:2%;top:12%;height:4px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 26px)}
 .lbl{position:absolute;font-family:'Jua';font-size:18px;color:#8a6b3a}
 #scene{position:absolute;left:50%;bottom:1%;height:42%;transform:translateX(-50%);z-index:2}
-.tree{position:absolute;bottom:0;height:46%;z-index:1}
+.tree{position:absolute;bottom:0;height:37%;z-index:1}
 .tree.l{left:-2%}.tree.r{right:-2%}
 .tok{position:absolute;transform:translate(-50%,-100%);width:var(--ts,46px);height:calc(var(--ts,46px)*1.4);transition:top .5s ease-in-out}
 .tok svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
@@ -96,16 +96,14 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 .rk .n.g{background:#e8e1d6}
 .rk .p{margin-left:auto;color:#9a8a76;font-size:17px}
 /* 술래 그림 */
-#tagger{animation:sway 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-#tagger.back{animation:flick .9s steps(2) infinite}
+[data-tg]{animation:sway 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+[data-tg].back{animation:flick .9s steps(2) infinite}
 @keyframes sway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
 @keyframes flick{0%{opacity:1}50%{opacity:.88}}
-#tagger .head{transform-box:fill-box;transform-origin:50% 50%}
-#tagger.back .head.back,#tagger.front .head.front{animation:headTurn .28s ease-out}
-@keyframes headTurn{0%{transform:scaleX(0) rotate(8deg)}60%{transform:scaleX(.6) rotate(-4deg)}100%{transform:scaleX(1) rotate(0)}}
-#tagger .front{display:none}
-#tagger.front .front{display:inline}
-#tagger.front .back{display:none}
+[data-tg] .head{transform-box:fill-box;transform-origin:50% 50%}
+[data-tg] .front{display:none}
+[data-tg].front .front{display:inline}
+[data-tg].front .back{display:none}
 
 /* ---------- 교사: 결과 ---------- */
 .clipBox{margin-top:16px;padding:12px 14px;border:2px dashed #e3d6c6;border-radius:14px;font-size:17px}
@@ -201,6 +199,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
       <div class="row">도착까지
         <select id="tGoal"><option>6</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select> 칸
       </div>
+      <div class="row">술래 <select id="tWho"><option value="doll">한복 인형</option><option value="saja">저승사자</option></select></div>
       <div class="row"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tSignal" checked style="width:20px;height:20px">학생 화면에 술래 신호 보여 주기</label></div>
       <div class="hint" style="font-size:15px">끄면 학생 화면엔 신호가 안 나와서 TV를 보고 눈치껏 풀어야 해요.</div>
       <button id="tStart">시작하기</button>
@@ -235,7 +234,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
             <radialGradient id="aura"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
             <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151018"/><stop offset="1" stop-color="#2a2030"/></linearGradient>
           </defs>
-          <g id="tagger" class="front" transform="translate(150 106) scale(1.08)">
+          <g id="tagger" data-tg class="front" transform="translate(150 106) scale(1.08)">
             <ellipse class="back" cx="0" cy="30" rx="60" ry="70" fill="url(#aura)"/>
             <ellipse cx="0" cy="84" rx="34" ry="6" fill="rgba(0,0,0,.25)"/>
             <!-- 어깨 뒤로 늘어진 머리 (항상) -->
@@ -249,9 +248,11 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
             <path d="M-19 18 Q0 12 19 18 L23 42 Q0 47 -23 42Z" fill="#2b2238"/>
             <line x1="-18" y1="22" x2="-27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="-27.5" cy="51" r="4.5" fill="#e9e4ee"/>
             <line x1="18" y1="22" x2="27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="27.5" cy="51" r="4.5" fill="#e9e4ee"/>
+            <g class="front">
             <path d="M-9 15 L0 31 L9 15" stroke="#f4f0ea" stroke-width="4" fill="none" stroke-linejoin="round"/>
             <path d="M2 30 Q8 26 12 30 Q8 34 2 30Z" fill="#8c1028"/><path d="M4 31 L2 46 M6 31 L10 45" stroke="#8c1028" stroke-width="3" stroke-linecap="round"/>
             <rect x="-5" y="12" width="10" height="8" fill="#ddd5e3"/>
+            </g>
             <!-- 머리: 외칠 때는 얼굴, 돌아볼 때는 머리만 뒤로 휙 -->
             <g class="head front">
               <ellipse cx="0" cy="2" rx="17" ry="20" fill="#ece6f0"/>
@@ -263,8 +264,41 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
               <ellipse cx="0" cy="14" rx="3.6" ry="4.6" fill="#5a0a1a"/>
             </g>
             <g class="head back">
-              <path d="M-26 4 Q-27 -27 0 -27 Q27 -27 26 4 L24 18 Q0 26 -24 18Z" fill="url(#hairG)"/>
-              <path d="M-14 -20 L-16 18 M-5 -25 L-6 22 M5 -25 L6 22 M14 -20 L16 18" stroke="#3a2f45" stroke-width="1.2" opacity=".8"/>
+              <path d="M-25 2 Q-26 -26 0 -26 Q26 -26 25 2 L27 50 Q14 56 0 53 Q-14 56 -27 50Z" fill="url(#hairG)"/>
+              <path d="M-14 0 L-16 48 M-5 -4 L-6 52 M5 -4 L6 52 M14 0 L16 48" stroke="#3a2f45" stroke-width="1.2" opacity=".8"/>
+            </g>
+          </g>
+          <!-- 술래 2: 저승사자 -->
+          <g id="tagger2" data-tg class="front" transform="translate(150 106) scale(1.08)" style="display:none">
+            <ellipse class="back" cx="0" cy="30" rx="62" ry="72" fill="url(#aura)"/>
+            <ellipse cx="0" cy="85" rx="36" ry="6" fill="rgba(0,0,0,.3)"/>
+            <path d="M-21 15 Q0 9 21 15 L35 82 Q0 89 -35 82Z" fill="#141418"/>
+            <path d="M-8 24 L-14 82 M0 26 L0 86 M8 24 L14 82 M-16 30 L-26 80 M16 30 L26 80" stroke="#25252c" stroke-width="1.4"/>
+            <path d="M-20 17 L-40 64 Q-32 70 -22 66 L-13 30Z" fill="#1d1d23"/><path d="M20 17 L40 64 Q32 70 22 66 L13 30Z" fill="#1d1d23"/>
+            <path d="M-36 66 Q-33 72 -28 70" stroke="#d9d6df" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M36 66 Q33 72 28 70" stroke="#d9d6df" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path class="front" d="M-8 14 L0 28 L8 14" stroke="#e9e6ee" stroke-width="3" fill="none" stroke-linejoin="round"/>
+            <rect x="-19" y="40" width="38" height="3" fill="#2e2e36"/>
+            <ellipse cx="-9" cy="85" rx="7" ry="3.5" fill="#0c0c0f"/><ellipse cx="9" cy="85" rx="7" ry="3.5" fill="#0c0c0f"/>
+            <rect class="front" x="-5" y="10" width="10" height="7" fill="#d4d0da"/>
+            <g class="head front">
+              <ellipse cx="0" cy="2" rx="14" ry="17" fill="#e2dfe8"/>
+              <path d="M-14 -2 Q-14 -14 0 -14 Q14 -14 14 -2 Q8 -9 0 -9 Q-8 -9 -14 -2Z" fill="#0e0e12"/>
+              <ellipse cx="-6" cy="3" rx="4.5" ry="3.2" fill="#9a93a6" opacity=".8"/><ellipse cx="6" cy="3" rx="4.5" ry="3.2" fill="#9a93a6" opacity=".8"/>
+              <path d="M-9.5 3 L-3 3.5 M3 3.5 L9.5 3" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M-11 -1 L-3 1 M3 1 L11 -1" stroke="#111" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M-4 12 Q0 14 4 12" stroke="#3a1a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <path d="M-12 -10 Q-15 12 0 20 Q15 12 12 -10" stroke="#2a2a2a" stroke-width="1.6" stroke-dasharray="1.2 1.8" fill="none"/>
+              <path d="M-10 -14 L-9 -36 Q0 -39 9 -36 L10 -14Z" fill="#0b0b0e"/>
+              <ellipse cx="0" cy="-13" rx="34" ry="6.5" fill="#0b0b0e" opacity=".88"/>
+              <ellipse cx="0" cy="-13" rx="34" ry="6.5" fill="none" stroke="#2c2c34" stroke-width=".8"/>
+            </g>
+            <g class="head back">
+              <ellipse cx="0" cy="2" rx="14" ry="17" fill="#0e0e12"/>
+              <ellipse cx="0" cy="-6" rx="6" ry="5" fill="#16161b"/>
+              <path d="M-12 -10 Q-15 12 0 20 Q15 12 12 -10" stroke="#2a2a2a" stroke-width="1.6" stroke-dasharray="1.2 1.8" fill="none"/>
+              <path d="M-10 -14 L-9 -36 Q0 -39 9 -36 L10 -14Z" fill="#0b0b0e"/>
+              <ellipse cx="0" cy="-13" rx="34" ry="6.5" fill="#0b0b0e" opacity=".88"/>
+              <ellipse cx="0" cy="-13" rx="34" ry="6.5" fill="none" stroke="#2c2c34" stroke-width=".8"/>
             </g>
           </g>
         </svg>
@@ -280,7 +314,7 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
           <use href="#fl" x="72" y="74" width="22" height="22"/><use href="#fl" x="190" y="62" width="26" height="26"/>
           <use href="#fl" x="130" y="74" width="20" height="20"/><use href="#fl" x="210" y="92" width="20" height="20"/>
         </svg>
-        <div class="goalLine"></div><div class="lbl" style="left:15%;top:58.5%">도착</div>
+        <div class="goalLine"></div><div class="lbl" style="left:2.5%;top:52.5%">도착 ⬇</div>
         <div class="startLine"></div><div class="lbl" style="right:2.5%;top:6%">출발 ⬇</div>
         <div id="toks"></div>
         <div id="bigMsg"></div>
@@ -623,6 +657,10 @@ async function teacherInit(){
   $('tSignal').onchange = ()=>T.ref.update({signal:$('tSignal').checked});
   $('tNewRoom').onclick = async()=>{ if(!confirm('새 방을 만들까요? 학생들은 새 번호로 다시 들어와야 해요.')) return; await openRoom(await newRoom()); };
   $('tStart').onclick = startGame;
+  try{ T.who=localStorage.getItem('mgWho')||'doll'; }catch(e){ T.who='doll'; }
+  const applyWho=()=>{ $('tWho').value=T.who; $('tagger').style.display=T.who==='doll'?'':'none'; $('tagger2').style.display=T.who==='saja'?'':'none'; };
+  $('tWho').onchange=()=>{ T.who=$('tWho').value; try{localStorage.setItem('mgWho',T.who)}catch(e){} applyWho(); };
+  applyWho();
   $('tPause').onclick = togglePause;
   $('tStop').onclick = ()=>{ if(confirm('게임을 끝내고 순위를 볼까요?')) T.ref.update({state:'end'}); };
   $('tAgain').onclick = resetGame;
@@ -771,7 +809,7 @@ function teacherTick(){
     T.lastPh=ph;
   }
   $('tLeft').textContent='⏱ '+leftTxt(R);
-  $('tagger').setAttribute('class', ph==='look'?'back':'front');   // 앞을 보고 외치다가 → 뒤돌아 학생들을 봄
+  for(const g of ['tagger','tagger2']) $(g).setAttribute('class', ph==='look'?'back':'front');   // 앞을 보고 외치다가 → 뒤돌아 학생들을 봄
   $('field').classList.toggle('looking', ph==='look');
   // 가운데 큰 글씨
   let msg='';
