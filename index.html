@@ -100,6 +100,9 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
 #tagger.back{animation:flick .9s steps(2) infinite}
 @keyframes sway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
 @keyframes flick{0%{opacity:1}50%{opacity:.88}}
+#tagger .head{transform-box:fill-box;transform-origin:50% 50%}
+#tagger.back .head.back,#tagger.front .head.front{animation:headTurn .28s ease-out}
+@keyframes headTurn{0%{transform:scaleX(0) rotate(8deg)}60%{transform:scaleX(.6) rotate(-4deg)}100%{transform:scaleX(1) rotate(0)}}
 #tagger .front{display:none}
 #tagger.front .front{display:inline}
 #tagger.front .back{display:none}
@@ -235,29 +238,33 @@ select{font-size:19px;padding:6px 10px;border-radius:10px;border:2px solid #d8c8
           <g id="tagger" class="front" transform="translate(150 106) scale(1.08)">
             <ellipse class="back" cx="0" cy="30" rx="60" ry="70" fill="url(#aura)"/>
             <ellipse cx="0" cy="84" rx="34" ry="6" fill="rgba(0,0,0,.25)"/>
+            <!-- 어깨 뒤로 늘어진 머리 (항상) -->
+            <path d="M-24 0 L-27 46 Q-22 50 -17 46 L-15 14 M24 0 L27 46 Q22 50 17 46 L15 14" fill="url(#hairG)"/>
+            <path d="M-25 -2 Q-26 20 -28 46 Q-22 50 -16 46 L-14 8Z M25 -2 Q26 20 28 46 Q22 50 16 46 L14 8Z" fill="url(#hairG)"/>
+            <!-- 몸: 늘 앞을 봄 -->
             <path d="M-21 38 L-36 80 Q0 87 36 80 L21 38Z" fill="#5a1020"/>
             <path d="M-34 76 Q0 83 34 76 L36 80 Q0 87 -36 80Z" fill="#3a0812"/>
             <path d="M-12 42 L-16 80 M0 44 L0 82 M12 42 L16 80" stroke="#470b18" stroke-width="1.5"/>
             <ellipse cx="-10" cy="84" rx="7" ry="3.5" fill="#efe8e0"/><ellipse cx="10" cy="84" rx="7" ry="3.5" fill="#efe8e0"/>
             <path d="M-19 18 Q0 12 19 18 L23 42 Q0 47 -23 42Z" fill="#2b2238"/>
-            <g class="back">
-              <line x1="-18" y1="22" x2="-28" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="-28.5" cy="51" r="4.5" fill="#e9e4ee"/>
-              <line x1="18" y1="22" x2="28" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="28.5" cy="51" r="4.5" fill="#e9e4ee"/>
-              <path d="M-25 2 Q-26 -26 0 -26 Q26 -26 25 2 L27 50 Q14 56 0 53 Q-14 56 -27 50Z" fill="url(#hairG)"/>
-              <path d="M-14 0 L-16 48 M-5 -4 L-6 52 M5 -4 L6 52 M14 0 L16 48" stroke="#3a2f45" stroke-width="1.2" opacity=".8"/>
-            </g>
-            <g class="front">
-              <path d="M-26 4 Q-27 -27 0 -27 Q27 -27 26 4 L28 46 Q22 50 18 46 L16 10 Q12 -6 0 -8 Q-12 -6 -16 10 L-18 46 Q-22 50 -28 46Z" fill="url(#hairG)"/>
-              <line x1="-18" y1="22" x2="-27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="-27.5" cy="51" r="4.5" fill="#e9e4ee"/>
-              <line x1="18" y1="22" x2="27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="27.5" cy="51" r="4.5" fill="#e9e4ee"/>
-              <path d="M-9 15 L0 31 L9 15" stroke="#f4f0ea" stroke-width="4" fill="none" stroke-linejoin="round"/>
-              <path d="M2 30 Q8 26 12 30 Q8 34 2 30Z" fill="#8c1028"/><path d="M4 31 L2 46 M6 31 L10 45" stroke="#8c1028" stroke-width="3" stroke-linecap="round"/>
+            <line x1="-18" y1="22" x2="-27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="-27.5" cy="51" r="4.5" fill="#e9e4ee"/>
+            <line x1="18" y1="22" x2="27" y2="50" stroke="#2b2238" stroke-width="10"/><circle cx="27.5" cy="51" r="4.5" fill="#e9e4ee"/>
+            <path d="M-9 15 L0 31 L9 15" stroke="#f4f0ea" stroke-width="4" fill="none" stroke-linejoin="round"/>
+            <path d="M2 30 Q8 26 12 30 Q8 34 2 30Z" fill="#8c1028"/><path d="M4 31 L2 46 M6 31 L10 45" stroke="#8c1028" stroke-width="3" stroke-linecap="round"/>
+            <rect x="-5" y="12" width="10" height="8" fill="#ddd5e3"/>
+            <!-- 머리: 외칠 때는 얼굴, 돌아볼 때는 머리만 뒤로 휙 -->
+            <g class="head front">
               <ellipse cx="0" cy="2" rx="17" ry="20" fill="#ece6f0"/>
+              <path d="M-26 4 Q-27 -27 0 -27 Q27 -27 26 4 L22 8 L16 10 Q12 -6 0 -8 Q-12 -6 -16 10 L-22 8Z" fill="url(#hairG)"/>
               <path d="M-17 -2 Q-12 -20 0 -19 Q12 -20 17 -2 Q14 -12 9 -12 Q4 -8 0 -12 Q-4 -8 -9 -12 Q-14 -12 -17 -2Z" fill="#151018"/>
               <ellipse cx="-7" cy="4" rx="5.5" ry="4" fill="#bfb2cc" opacity=".7"/><ellipse cx="7" cy="4" rx="5.5" ry="4" fill="#bfb2cc" opacity=".7"/>
               <path d="M-11 4 Q-7 6.5 -3 4" stroke="#1a1420" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M3 4 Q7 6.5 11 4" stroke="#1a1420" stroke-width="1.8" fill="none" stroke-linecap="round"/>
               <path d="M-10 5 L-11 7.5 M-7 6 L-7.5 8.5 M7 6 L7.5 8.5 M10 5 L11 7.5" stroke="#1a1420" stroke-width="1"/>
               <ellipse cx="0" cy="14" rx="3.6" ry="4.6" fill="#5a0a1a"/>
+            </g>
+            <g class="head back">
+              <path d="M-26 4 Q-27 -27 0 -27 Q27 -27 26 4 L24 18 Q0 26 -24 18Z" fill="url(#hairG)"/>
+              <path d="M-14 -20 L-16 18 M-5 -25 L-6 22 M5 -25 L6 22 M14 -20 L16 18" stroke="#3a2f45" stroke-width="1.2" opacity=".8"/>
             </g>
           </g>
         </svg>
